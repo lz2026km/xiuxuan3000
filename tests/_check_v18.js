@@ -37,7 +37,7 @@ cdp.seq=0;cdp.pending={};
   let r=await ev("GAME_VERSION");
   /* 断言「不低于 v1.8」而非「等于 v1.8」——
      后续版本（v1.9 桌面宽屏等）不必再改这里。 */
-  ok('版本号不低于 v1.8', /^v1\.(8|9|1[0-9])$/.test(r), r);
+  ok('版本号不低于 v1.8', /^v1\.(8|9|1[0-9])(\.\d+)?$/.test(r), r);
   r=await ev("(function(){return {eq:typeof EQ_SETS,tr:typeof TREASURES,zf:typeof ZONE_FLOORS,lc:typeof LETTER_TEMPLATES,bd:typeof BOUNTY_DEFS,end:typeof ENDINGS,bgm:typeof BGM_SCALE};})()");
   ok('v1.8 数据表就位', r.eq==='object'&&r.tr==='object'&&r.zf==='number'&&r.lc==='object'&&r.bd==='object'&&r.end==='object'&&r.bgm==='object', JSON.stringify(r));
   r=await ev("(function(){var t=newState('T',{name:'x'});return {tr:!!t.treasures,zf:!!t.zoneFloor,tl:!!t.taskLog,lt:!!t.letters,bn:!!t.bounties,rc:t.reincCount,rp:t.reincPoints,rt:!!t.reincTalents,se:!!t.seenEndings,dns:t.density};})()");

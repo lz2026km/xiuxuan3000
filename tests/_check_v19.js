@@ -71,7 +71,9 @@ cdp.seq = 0; cdp.pending = {};
 
   /* ---------------- A. 三栏骨架 ---------------- */
   let r = await ev("GAME_VERSION");
-  ok('A0 版本号 v1.9', r === 'v1.9', r);
+  /* 断言「不低于 v1.9」而非「等于 v1.9」——
+     后续补丁版本（v1.9.1 审计升级等）不必再改这里。 */
+  ok('A0 版本号不低于 v1.9', /^v1\.(9|1[0-9])(\.\d+)?$/.test(r), r);
   r = await ev("(function(){var app=document.getElementById('app');var cs=getComputedStyle(app);var rc=app.getBoundingClientRect();return {mw:cs.maxWidth,w:Math.round(rc.width),disp:cs.display,cols:cs.gridTemplateColumns,areas:cs.gridTemplateAreas,iw:window.innerWidth};})()");
   ok('A1 #app 取消窄栏限宽', r.mw === 'none', 'max-width=' + r.mw);
   ok('A2 #app 占满视口宽', Math.abs(r.w - r.iw) <= 2, r.w + ' vs ' + r.iw);
