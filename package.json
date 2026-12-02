@@ -1,0 +1,36 @@
+{
+  "name": "xiuxuan3000",
+  "version": "1.9.1",
+  "description": "修仙模拟器 —— 纯前端单文件中文文字修仙模拟游戏，零远程依赖，Windows 桌面 2K 宽屏深度优化",
+  "keywords": [
+    "xiuxian",
+    "simulation",
+    "text-game",
+    "vanilla-js",
+    "single-file",
+    "offline"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "out/game.html",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/_regression_all.js",
+    "test:data": "node tests/_data_check_v14.js",
+    "test:world": "node tests/_w3d_check.js",
+    "test:wire": "node tests/_wiring_check_v14.js",
+    "test:v14": "node tests/_check_v14.js",
+    "test:v15": "node tests/_check_v15.js",
+    "test:v152": "node tests/_check_v152.js",
+    "test:v16": "node tests/_check_v16.js",
+    "test:v18": "node tests/_check_v18.js",
+    "test:v19": "node tests/_check_v19.js",
+    "test:v20": "node tests/_check_v20.js",
+    "test:final": "node tests/_final_check.js",
+    "test:nav": "node tests/_nav_check.js",
+    "serve": "npx serve ."
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

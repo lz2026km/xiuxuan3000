@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>修仙模拟器 · v1.5 全方位审查与 560 项美化建议书</title>
+<style>
+:root{
+  --bg0:#060b14; --bg1:#0d1626; --bg2:#1b2f4a; --bg3:#243b55;
+  --line:#2f4a6d; --line-soft:#243b55;
+  --cyan:#00bfff; --cyan-soft:#7ee7ff;
+  --gold:#ffe9a8; --gold-dim:#c9a227;
+  --violet:#b197fc; --green:#8ce99a; --red:#ff8787; --warn:#ffa94d;
+  --txt:#e8f2fb; --muted:#9fb6cc;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:linear-gradient(180deg,var(--bg0),var(--bg1) 40%,var(--bg0));
+  color:var(--txt);
+  font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px;line-height:2.0;
+  padding:0 0 80px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px;}
+h1{font-size:44px;line-height:1.5;color:var(--gold);letter-spacing:2px;margin:26px 0 8px;}
+h2{font-size:26px;line-height:1.6;color:var(--cyan-soft);border-left:5px solid var(--cyan);padding-left:12px;margin:38px 0 14px;}
+h3{font-size:20px;line-height:1.6;color:var(--gold);margin:22px 0 8px;}
+p{margin:8px 0;}
+.cover{
+  text-align:center;padding:54px 20px 30px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,191,255,.14),transparent 65%);
+}
+.cover .sub{font-size:19px;color:var(--muted);letter-spacing:1px;}
+.cover .ver{display:inline-block;margin-top:10px;font-size:17px;color:var(--cyan-soft);
+  border:1px solid var(--line);border-radius:999px;padding:2px 18px;}
+.cover .count{
+  margin:18px auto 0;display:inline-block;font-size:20px;color:var(--gold);
+  border:1.5px solid var(--gold-dim);border-radius:14px;padding:8px 26px;
+  background:rgba(255,233,168,.07);
+}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px;}
+th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top;line-height:1.85;}
+th{background:rgba(0,191,255,.10);color:var(--cyan-soft);font-size:16px;}
+tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0;}
+.stat .cell{background:rgba(27,47,74,.7);border:1px solid var(--line-soft);border-radius:10px;padding:10px 14px;}
+.stat .cell b{display:block;font-size:24px;color:var(--gold);line-height:1.4;}
+.stat .cell span{font-size:15px;color:var(--muted);}
+.good,.risk{border-radius:12px;padding:12px 16px;margin:10px 0;border:1px solid;}
+.good{border-color:rgba(140,233,154,.4);background:rgba(140,233,154,.06);}
+.risk{border-color:rgba(255,135,135,.4);background:rgba(255,135,135,.06);}
+.good b{color:var(--green);} .risk b{color:var(--red);}
+.cat{margin:30px 0;}
+.cat-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(90deg,rgba(0,191,255,.16),transparent 75%);
+  border:1px solid var(--line-soft);border-radius:10px;padding:10px 16px;margin-bottom:10px;
+}
+.cat-head .cn{font-size:21px;font-weight:700;color:var(--cyan-soft);}
+.cat-head .cd{font-size:15px;color:var(--muted);}
+.cat-head .cc{margin-left:auto;font-size:15px;color:var(--gold);}
+ul.rec{list-style:none;}
+ul.rec li{
+  padding:6px 10px 6px 0;border-bottom:1px dashed rgba(47,74,109,.55);
+  font-size:17px;line-height:1.95;
+}
+ul.rec li .no{
+  display:inline-block;min-width:56px;color:var(--violet);font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+ul.rec li .tag{
+  display:inline-block;margin-left:8px;font-size:13.5px;line-height:1.6;
+  border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--muted);
+  white-space:nowrap;
+}
+.tag.hi{border-color:rgba(255,233,168,.5);color:var(--gold);}
+.tag.md{border-color:rgba(0,191,255,.4);color:var(--cyan-soft);}
+.tag.lo{opacity:.8;}
+.top30 li{font-size:17.5px;}
+.top30 li .no{color:var(--gold);}
+.note{font-size:15px;color:var(--muted);line-height:1.9;}
+.footer{margin-top:50px;text-align:center;font-size:15px;color:var(--muted);}
+@media print{
+  body{background:#fff;color:#111;}
+  .cover .ver,.cover .count{color:#333;border-color:#999;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="cover">
+  <h1>修仙模拟器<br>全方位审查与美化建议书</h1>
+  <div class="sub">—— 面向 v1.5 的 560 项改进路线 ——</div>
+  <div class="ver">审查基线：v1.4.2（2026-11-30）</div>
+  <div class="count">共 13 大类 · 560 条建议 · 附 TOP30 优先路线</div>
+</div>
+
+<h2>一、项目体检总览</h2>
+<div class="stat">
+  <div class="cell"><b>v1.4.2</b><span>当前版本</span></div>
+  <div class="cell"><b>1,417,231</b><span>产物字节 / 10,294 行</span></div>
+  <div class="cell"><b>1,117</b><span>年度事件</span></div>
+  <div class="cell"><b>160</b><span>世界任务（60 主线）</span></div>
+  <div class="cell"><b>500</b><span>人物志 NPC</span></div>
+  <div class="cell"><b>50</b><span>门派 / 5 大域</span></div>
+  <div class="cell"><b>21</b><span>秘境 / 120 妖兽</span></div>
+  <div class="cell"><b>50 / 30</b><span>道具 / 功法</span></div>
+  <div class="cell"><b>99 / 24</b><span>机缘卡 / 成就</span></div>
+  <div class="cell"><b>668</b><span>项回归全绿</span></div>
+</div>
+<table>
+  <tr><th>模块</th><th>现状</th><th>评价</th></tr>
+  <tr><td>架构</td><td>数据层 14 文件 / 引擎 4 层 / UI 5 层，build.js 拼接单文件，200+ 项构建期自检</td><td>分层清晰，契约驱动，容错完善</td></tr>
+  <tr><td>渲染</td><td>事件委托 + SHEET 面板系统，tooltip 引擎，CSS 3D 舆图</td><td>零依赖可行，性能尚有余量</td></tr>
+  <tr><td>存档</td><td>localStorage 单槽 + memStore 降级，v1→v1.4 五代兼容链</td><td>兼容优秀，缺多槽与导出</td></tr>
+  <tr><td>响应式</td><td>9 视口无溢出，矮屏/窄屏媒体查询 20+ 处</td><td>扎实，触屏 3D 手势未覆盖</td></tr>
+  <tr><td>提示体系</td><td>42 按钮全量 title + 80 卡片 data-tip + MutationObserver 兜底</td><td>全覆盖，可升级为富浮层统一</td></tr>
+</table>
+
+<h2>二、审查结论</h2>
+<div class="good">
+  <b>健康面：</b>核心玩法闭环完整（修炼/突破/渡劫/历练/宗门/炼丹/炼器/洞府/机缘/大世界）；事件四机制（抉择/特质/天象/因缘）与七项历史遗留「未实施」已全部接线；数据契约 327 项校验、构建自检 200+ 项、浏览器回归 668 项全绿；单文件零远程依赖可直接双击游玩。
+</div>
+<div class="risk">
+  <b>风险与未闭环清单（审查实查）：</b>
+  ① 事件批次 A1/A6/A8 文件缺失、A7 撰写中断被构建剔除（总量 1117 已达标，但批次规划未闭环）；
+  ② 年鉴「未历」页一次性渲染 1117 张卡无分页（「已历」页已有分页）；
+  ③ 年度事件修为不吃功法 expGain 加成，与历练口径不一致；
+  ④ 存档单槽位，无导出/导入/多存档；
+  ⑤ evLog 无上限，超长生涯存档会膨胀；
+  ⑥ 3D 舆图触屏仅支持单指旋转，无双指缩放；
+  ⑦ 无音效/震动反馈系统；
+  ⑧ 抉择弹窗不支持数字键快选；
+  ⑨ color-mix 等新 CSS 依赖较新 Chrome，旧内核无降级色；
+  ⑩ 图鉴未收录世界任务与人物志入口。
+</div>
+
+<h2>三、建议总表 · 使用说明</h2>
+<p>以下 560 条建议按 13 大类组织，编号 [类别+序号]，尾部标签标注 <span class="tag hi">优先级·工作量</span>（高/中/低 × 小/中/大）。「高」为下一版本（v1.5）建议优先落地项；报告末尾给出 TOP30 精选路线。</p>
+
+<div class="cat" id="cat-A">
+<div class="cat-head"><span class="cn">A 视觉美化</span><span class="cd">让精品感再上一个台阶</span><span class="cc">60 条</span></div>
+<ul class="rec">
+<li><span class="no">A001</span>主题分层微调：为 --bg0 至 --bg4 增加可配置色板，支持季节换色（春青/夏赤/秋金/冬玄）<span class="tag md">中 · 中</span></li>
+<li><span class="no">A002</span>金色呼吸统一：突破/大世界/存档三处呼吸光统一为一条 keyframes，参数化周期<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A003</span>按钮焦点环：为所有按钮补 :focus-visible 外发光环，键盘导航可见<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A004</span>资源数字补间：灵石/药材/材料变化时数字滚动补间，而非瞬间跳变<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A005</span>境界徽章化：HUD 境界文字改为可升阶徽章（练气到飞升九色描边）<span class="tag md">中 · 中</span></li>
+<li><span class="no">A006</span>灵根可视化：入道页灵根改为五色粒子环绕动画，变异灵根带电弧<span class="tag md">中 · 小</span></li>
+<li><span class="no">A007</span>字体阶梯合并：把 10.8 覆盖块正式合并进各原始声明，删除冗余覆盖<span class="tag hi">高 · 中</span></li>
+<li><span class="no">A008</span>行高分级：正文 2.0、说明 1.85、标签 1.6，三级行高规范写入设计令牌<span class="tag md">中 · 小</span></li>
+<li><span class="no">A009</span>面板开合动效：弹层加景深淡入，替代生硬显示切换<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A010</span>toast 分色图标：五类 toast 加语义图标（宝石/警示/成就/书卷/星），一眼分辨<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A011</span>日志语义色条：战斗/机缘/仙变日志加左侧色条与图标，扫读更快<span class="tag md">中 · 小</span></li>
+<li><span class="no">A012</span>滚动条美化：面板滚动条改为域色细条，hover 加深<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A013</span>空态插画：空储物袋/无任务/无人物时配水墨空态图（内联 SVG）<span class="tag md">中 · 中</span></li>
+<li><span class="no">A014</span>加载骨架屏：年鉴/图鉴大列表渲染前显示骨架屏<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A015</span>分隔线纹理：分区线改为云纹 SVG 分隔，仙气更足<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A016</span>卡片悬浮投影：面板内卡片 hover 加上浮与投影，呼应底座按钮<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A017</span>图标语义复查：闭关/突破/历练等手写 SVG 逐枚复查笔画断连与视觉重量<span class="tag md">中 · 小</span></li>
+<li><span class="no">A018</span>3D 舆图水面：界海底面加动态波纹层（CSS 动画渐变）<span class="tag md">中 · 中</span></li>
+<li><span class="no">A019</span>3D 域块描边：域块边缘加发光描边呼吸，与域色联动<span class="tag md">中 · 小</span></li>
+<li><span class="no">A020</span>3D 云雾：域块之间加半透明云雾贴片（分层位移）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">A021</span>星轨背景：3D 场景加缓慢星轨粒子层<span class="tag lo">低 · 中</span></li>
+<li><span class="no">A022</span>昼夜色调：游戏内年份映射场景色温：千年一轮回微调<span class="tag lo">低 · 中</span></li>
+<li><span class="no">A023</span>突破全屏特效：突破成功时全屏金光涟漪（纯 CSS）<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A024</span>渡劫天雷特效：渡劫界面加闪电劈落动画<span class="tag md">中 · 中</span></li>
+<li><span class="no">A025</span>飞升终局特效：飞升结局页加化虹升天动效<span class="tag md">中 · 中</span></li>
+<li><span class="no">A026</span>死亡暗幕：身死结局加灰烬飘落暗幕<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A027</span>丹炉火光：炼丹页丹炉加火苗跳动动画<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A028</span>炼器火花：炼器成功时锤击火花粒子<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A029</span>抽卡翻牌：机缘抽卡加翻牌动画与稀有度光柱<span class="tag hi">高 · 中</span></li>
+<li><span class="no">A030</span>神话卡专属光：神话机缘卡带流动金纹边框<span class="tag md">中 · 小</span></li>
+<li><span class="no">A031</span>装备稀有度底纹：神品装备卡加暗金纹理底<span class="tag md">中 · 小</span></li>
+<li><span class="no">A032</span>属性条流光：攻击/防御条满值时流光扫过<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A033</span>残血警示：气血低于三成时 HUD 头像泛红脉动<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A034</span>心魔黑雾：心魔超五成时界面边缘渗黑雾<span class="tag md">中 · 中</span></li>
+<li><span class="no">A035</span>心魔劫专属界面：心魔劫突破改为独立弹幕界面，更压节奏<span class="tag md">中 · 大</span></li>
+<li><span class="no">A036</span>年鉴条目配图：仙变级事件配内联 SVG 场景小图<span class="tag md">中 · 大</span></li>
+<li><span class="no">A037</span>天象图标集：八种天象各配一枚动态小图标（雷/雪/雾/虹等）<span class="tag md">中 · 小</span></li>
+<li><span class="no">A038</span>印记徽章墙：特质印记在 HUD 下排成徽章墙<span class="tag md">中 · 小</span></li>
+<li><span class="no">A039</span>因缘进度条：事件链在 HUD 芯片里显示阶段进度条<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A040</span>任务难度星：任务难度改为一至四星图标<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A041</span>主线金框：天下主线卡加金框与「天下线」角标<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A042</span>域志头图：五域域志各配一张内联 SVG 山水头图<span class="tag md">中 · 大</span></li>
+<li><span class="no">A043</span>门派纹章：五十门派各生成一枚首字纹章（配色取域色）<span class="tag md">中 · 中</span></li>
+<li><span class="no">A044</span>NPC 头像：人物志头像用姓氏首字加势力色环<span class="tag md">中 · 中</span></li>
+<li><span class="no">A045</span>已结识徽章：人物志已结识者加金角标<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A046</span>追踪置顶：天下任务中已追踪条目置顶并加箭头标记<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A047</span>分页器精修：分页按钮加当前页高亮胶囊<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A048</span>表格斑马纹：全项目表格统一斑马纹与 hover 行高亮<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A049</span>毛玻璃浮层：悬浮详情浮层加 backdrop-filter 毛玻璃<span class="tag md">中 · 小</span></li>
+<li><span class="no">A050</span>浮层箭头：详情浮层加指向小三角，随位置翻转<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A051</span>暗金边框体系：为金/仙/神三品统一暗金边框语言<span class="tag md">中 · 小</span></li>
+<li><span class="no">A052</span>禁用原因标注：禁用按钮旁注明原因（灵石不足/境界不足）<span class="tag hi">高 · 中</span></li>
+<li><span class="no">A053</span>数字等宽：所有数值列使用 tabular-nums，对齐不跳动<span class="tag hi">高 · 小</span></li>
+<li><span class="no">A054</span>长名截断：超宽的门派名/NPC 名省略号显示，悬浮出全名<span class="tag md">中 · 小</span></li>
+<li><span class="no">A055</span>小屏间距：小屏区块间距从 8px 收至 6px，再省一屏高度<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A056</span>横屏适配：横屏矮屏下 3D 舆图高度自适应<span class="tag md">中 · 小</span></li>
+<li><span class="no">A057</span>打印样式：年鉴/图鉴支持打印为纸质仙谱<span class="tag lo">低 · 中</span></li>
+<li><span class="no">A058</span>开机画面：入道页加远山云海 SVG 背景与标题书法字<span class="tag md">中 · 中</span></li>
+<li><span class="no">A059</span>版本徽标：版本号旁加构建日期角标<span class="tag lo">低 · 小</span></li>
+<li><span class="no">A060</span>头像彩蛋：连点头像十次触发一句彩蛋吐槽<span class="tag lo">低 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-B">
+<div class="cat-head"><span class="cn">B 交互体验</span><span class="cd">每一次点击都应得到回应</span><span class="cc">56 条</span></div>
+<ul class="rec">
+<li><span class="no">B001</span>抉择键盘快选：抉择弹窗支持 1/2/3 数字键选择<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B002</span>双指缩放：触屏双指捏合缩放 3D 舆图<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B003</span>拖拽惯性：3D 舆图拖拽释放后带惯性滑行<span class="tag md">中 · 小</span></li>
+<li><span class="no">B004</span>域聚焦：双击域块自动转正聚焦该域<span class="tag md">中 · 中</span></li>
+<li><span class="no">B005</span>节点搜索：舆图侧栏搜门派名，命中节点高亮<span class="tag md">中 · 中</span></li>
+<li><span class="no">B006</span>快捷键总览：按问号键弹出快捷键总览面板<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B007</span>快捷键自定义：允许玩家重映射快捷键并存档<span class="tag lo">低 · 中</span></li>
+<li><span class="no">B008</span>右键菜单：面板卡片右键弹自定义菜单（用/买/标记）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">B009</span>批量购买：坊市购买支持成十购买与长按连买<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B010</span>批量使用：背包丹药一键服用至条件满足<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B011</span>配方推荐：丹房按已有药材推荐最优配方<span class="tag md">中 · 中</span></li>
+<li><span class="no">B012</span>装备对比：装备悬浮时与当前穿戴做差值对比<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B013</span>换装预设：按攻/防/气血三种取向各存一套预设<span class="tag md">中 · 中</span></li>
+<li><span class="no">B014</span>贵重确认：出售贵重品二次确认<span class="tag md">中 · 小</span></li>
+<li><span class="no">B015</span>购买撤销：误购十秒内可撤销一次<span class="tag md">中 · 中</span></li>
+<li><span class="no">B016</span>操作历史：最近二十条操作可回看的修行日志侧栏<span class="tag md">中 · 中</span></li>
+<li><span class="no">B017</span>连打按钮：历练战斗加连打三回合按钮<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B018</span>自动战斗：历练可勾选自动接战直至结束，可随时接管<span class="tag md">中 · 中</span></li>
+<li><span class="no">B019</span>Boss 预警：进入首领战前弹提示确认<span class="tag md">中 · 小</span></li>
+<li><span class="no">B020</span>濒死高亮：濒死时逃跑按钮高亮闪烁<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B021</span>闭关计时：闭关界面显示已闭关时长与预计收益<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B022</span>闭关预约：设定闭关目标（升到某层自动出关）<span class="tag md">中 · 中</span></li>
+<li><span class="no">B023</span>年份滑块：年鉴按年份轴快速跳转<span class="tag md">中 · 中</span></li>
+<li><span class="no">B024</span>年鉴筛选：已历页按事件名/效果类型筛选<span class="tag md">中 · 小</span></li>
+<li><span class="no">B025</span>年鉴导出：一键复制生涯年鉴为文本<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B026</span>事件收藏：事件库卡片可收藏，触发时置顶提醒<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B027</span>任务地图联动：任务详情一键跳转对应门派舆图位置<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B028</span>NPC 任务联动：人物志点 NPC 显示其发布的任务列表<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B029</span>门派任务联动：门派详情直接列出可接任务<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B030</span>面包屑导航：面板顶部显示来源路径，可回退<span class="tag md">中 · 小</span></li>
+<li><span class="no">B031</span>手势切面板：触屏左右滑动切换最近面板<span class="tag lo">低 · 中</span></li>
+<li><span class="no">B032</span>全局搜索：一个搜索框同时搜道具/功法/任务/NPC<span class="tag md">中 · 大</span></li>
+<li><span class="no">B033</span>最近使用：丹药/符箓最近三项显示在 HUD 快捷栏<span class="tag md">中 · 中</span></li>
+<li><span class="no">B034</span>背包整理：背包支持分类页签与一键整理<span class="tag lo">低 · 中</span></li>
+<li><span class="no">B035</span>数值复制：点击数值复制到剪贴板，便于反馈<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B036</span>确认统一：全项目危险操作统一确认弹层样式<span class="tag md">中 · 小</span></li>
+<li><span class="no">B037</span>筛选记忆：坊市筛选/图鉴分类记忆上次选择<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B038</span>失败给出路：所有失败类日志附一句建议（缺什么/去哪补）<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B039</span>快捷键引导：首次打开面板时气泡提示对应快捷键<span class="tag md">中 · 小</span></li>
+<li><span class="no">B040</span>离线结算说明：重开游戏时说明离线期间闭关结算<span class="tag md">中 · 小</span></li>
+<li><span class="no">B041</span>暂停岁月：年度事件连发时可暂停岁月按钮<span class="tag md">中 · 中</span></li>
+<li><span class="no">B042</span>抉择回看：抉择后可回看当时的选项与后果<span class="tag md">中 · 中</span></li>
+<li><span class="no">B043</span>成就跳转：成就 toast 可点击跳转成就面板<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B044</span>成就芯片：HUD 加成就计数芯片，点击开成就面板<span class="tag md">中 · 小</span></li>
+<li><span class="no">B045</span>滚动记忆：重开面板时恢复上次滚动位置<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B046</span>长按详情：移动端长按卡片等效悬浮详情<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B047</span>防抖选项：底座按钮加双击防抖选项<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B048</span>字体缩放：设置面板提供 100%/110%/125% 三档全局缩放<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B049</span>省流模式：低电量/省流模式关闭全部动画<span class="tag md">中 · 小</span></li>
+<li><span class="no">B050</span>生涯分享图：一键把生涯面板截图为分享图<span class="tag lo">低 · 大</span></li>
+<li><span class="no">B051</span>双面板并排：支持任务与舆图双面板并排<span class="tag lo">低 · 大</span></li>
+<li><span class="no">B052</span>关注栏：任务/NPC 卡可拖到关注栏<span class="tag lo">低 · 中</span></li>
+<li><span class="no">B053</span>键盘翻页：面板内 PageUp/PageDown 翻页列表<span class="tag lo">低 · 小</span></li>
+<li><span class="no">B054</span>焦点陷阱：弹层 Tab 焦点锁定在面板内（补 v1.3 未竟项）<span class="tag hi">高 · 中</span></li>
+<li><span class="no">B055</span>aria-live：toastWrap 加 aria-live（补 v1.3 未竟项）<span class="tag hi">高 · 小</span></li>
+<li><span class="no">B056</span>三指回正：3D 舆图三指点击回原视角<span class="tag lo">低 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-C">
+<div class="cat-head"><span class="cn">C 玩法系统</span><span class="cd">核心循环的深度与广度</span><span class="cc">61 条</span></div>
+<ul class="rec">
+<li><span class="no">C001</span>灵根重生：渡劫失败可散功重修灵根，代价换可能性<span class="tag md">中 · 中</span></li>
+<li><span class="no">C002</span>功法自创：集齐三卷残篇可自创融合功法<span class="tag md">中 · 大</span></li>
+<li><span class="no">C003</span>功法冲突：同时修炼相冲功法触发走火入魔事件<span class="tag md">中 · 中</span></li>
+<li><span class="no">C004</span>心魔道果：心魔满值不只有劫，也可「证魔道」分支结局<span class="tag md">中 · 大</span></li>
+<li><span class="no">C005</span>天劫观礼：好友渡劫可观礼，押注成败<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C006</span>寿元规划：寿元作为核心资源：以寿换力、以力续寿的循环更深<span class="tag hi">高 · 中</span></li>
+<li><span class="no">C007</span>闭关模式多样：闭关分调息/悟道/炼体三式，各有侧重<span class="tag hi">高 · 中</span></li>
+<li><span class="no">C008</span>灵力新用途：灵力用于驱动法宝/阵法/传送<span class="tag md">中 · 中</span></li>
+<li><span class="no">C009</span>渡劫筹备：渡劫前可布置护山阵/借丹/请护法<span class="tag hi">高 · 中</span></li>
+<li><span class="no">C010</span>境界压制：对低境敌人自动威慑，减少无谓战斗<span class="tag md">中 · 小</span></li>
+<li><span class="no">C011</span>悟性成长线：悟性随读书/论道成长，影响功法上限<span class="tag md">中 · 中</span></li>
+<li><span class="no">C012</span>体质系统：寒毒/火体等体质影响修炼路线选择<span class="tag md">中 · 大</span></li>
+<li><span class="no">C013</span>道侣系统：结识道侣共同修炼，加成与风险并存<span class="tag md">中 · 大</span></li>
+<li><span class="no">C014</span>师徒系统：收徒传功，弟子成长反馈贡献<span class="tag md">中 · 大</span></li>
+<li><span class="no">C015</span>弟子出师：弟子出师后可外派历练带回资源<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C016</span>宗门经营：玩家任掌门后可经营宗门建设<span class="tag md">中 · 大</span></li>
+<li><span class="no">C017</span>宗门大比：年度宗门大比赛事，排名给奖励<span class="tag md">中 · 大</span></li>
+<li><span class="no">C018</span>宗门外交：与他宗结盟/交恶影响任务与商店<span class="tag md">中 · 中</span></li>
+<li><span class="no">C019</span>贡献兑换台：宗门贡献兑换丹药/功法/名额<span class="tag hi">高 · 中</span></li>
+<li><span class="no">C020</span>藏经阁借阅：借阅高阶功法限时归还，逾期罚贡献<span class="tag md">中 · 中</span></li>
+<li><span class="no">C021</span>灵兽养成：灵兽升级/进化/技能学习<span class="tag md">中 · 大</span></li>
+<li><span class="no">C022</span>灵兽出战：灵兽作为第二战斗单位协同<span class="tag md">中 · 大</span></li>
+<li><span class="no">C023</span>灵兽牧场：洞府圈养灵兽产资源<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C024</span>种植园：洞府灵田种植灵草，按季度收成<span class="tag hi">高 · 中</span></li>
+<li><span class="no">C025</span>洞府扩建：洞府多房间：丹房/器室/静室/兽栏各有效果<span class="tag md">中 · 大</span></li>
+<li><span class="no">C026</span>风水局：洞府摆设风水阵影响闭关效率<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C027</span>傀儡炼制：炼器产傀儡守洞府<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C028</span>分神御物：高境界可分心双修（同时闭关+炼丹）<span class="tag md">中 · 中</span></li>
+<li><span class="no">C029</span>飞升后玩法：飞升非结局：仙界篇新地图与仕途<span class="tag md">中 · 大</span></li>
+<li><span class="no">C030</span>轮回模式：飞升/死亡后轮回转生，继承部分属性<span class="tag hi">高 · 大</span></li>
+<li><span class="no">C031</span>宿命系统：每世随机一条宿命（必遇之事）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C032</span>香火愿力：凡间香火转化为修炼资源<span class="tag lo">低 · 大</span></li>
+<li><span class="no">C033</span>妖族线：可选妖修路线，血脉进化<span class="tag md">中 · 大</span></li>
+<li><span class="no">C034</span>魔道线：魔修速成但心魔更凶<span class="tag md">中 · 大</span></li>
+<li><span class="no">C035</span>佛道线：佛修清心减心魔但修为慢<span class="tag md">中 · 大</span></li>
+<li><span class="no">C036</span>儒道线：儒修养望，言出法随事件<span class="tag lo">低 · 大</span></li>
+<li><span class="no">C037</span>阵法布设：历练中可布阵削弱强敌<span class="tag md">中 · 中</span></li>
+<li><span class="no">C038</span>符箓组合：多符叠加配方产生新效果<span class="tag md">中 · 中</span></li>
+<li><span class="no">C039</span>丹毒系统：滥服丹药积丹毒，需排毒丹<span class="tag md">中 · 小</span></li>
+<li><span class="no">C040</span>药膳系统：灶房用药材做药膳替代直接服丹<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C041</span>夺舍事件：高境界可夺舍重生的黑暗选项<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C042</span>闭关奇遇：长期闭关随机触发闭关奇遇<span class="tag md">中 · 小</span></li>
+<li><span class="no">C043</span>瓶颈机制：境界末层设瓶颈，需机缘/丹药突破<span class="tag md">中 · 中</span></li>
+<li><span class="no">C044</span>道心值：道心影响抉择事件分支<span class="tag md">中 · 中</span></li>
+<li><span class="no">C045</span>双修速成：双人闭关互护更快但牵连<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C046</span>历练补给：长历练携带补给决定可持续天数<span class="tag md">中 · 中</span></li>
+<li><span class="no">C047</span>秘境分层：每个大秘境分三层，越深越险越富<span class="tag hi">高 · 大</span></li>
+<li><span class="no">C048</span>秘境首领：秘境第三层设固定首领与专属掉落<span class="tag md">中 · 中</span></li>
+<li><span class="no">C049</span>秘境图鉴：秘境探索度百分比展示<span class="tag lo">低 · 小</span></li>
+<li><span class="no">C050</span>禁地门票：禁地秘境需特殊凭证组合<span class="tag md">中 · 小</span></li>
+<li><span class="no">C051</span>遗蜕研究：捡到的古仙遗蜕可研究出功法<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C052</span>炼器自定义：炼器可自选材质配比影响属性倾向<span class="tag md">中 · 中</span></li>
+<li><span class="no">C053</span>器灵：神品法宝孕育器灵，可对话<span class="tag lo">低 · 大</span></li>
+<li><span class="no">C054</span>法宝祭炼：法宝随使用升级，人宝共进<span class="tag md">中 · 中</span></li>
+<li><span class="no">C055</span>本命法宝：金丹后凝本命法宝，成长线最长<span class="tag md">中 · 大</span></li>
+<li><span class="no">C056</span>灵石理财：灵石存钱庄生息，但庄可能跑路<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C057</span>坊市拍卖：限时拍卖稀有物，价高者得<span class="tag md">中 · 中</span></li>
+<li><span class="no">C058</span>物价波动：大事后物价波动，低买高卖<span class="tag lo">低 · 中</span></li>
+<li><span class="no">C059</span>身份声望：声望分五档，影响对话与商店价<span class="tag md">中 · 中</span></li>
+<li><span class="no">C060</span>悬赏榜：接悬赏猎杀指定妖兽<span class="tag md">中 · 中</span></li>
+<li><span class="no">C061</span>双阵营声望：正魔两道声望互斥，影响路线<span class="tag lo">低 · 大</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-D">
+<div class="cat-head"><span class="cn">D 大世界与门派</span><span class="cd">让五域真正活起来</span><span class="cc">51 条</span></div>
+<ul class="rec">
+<li><span class="no">D001</span>域间旅行：域与域之间旅行耗时事件，路上有奇遇<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D002</span>传送阵网络：五域传送阵解锁后瞬移<span class="tag md">中 · 中</span></li>
+<li><span class="no">D003</span>行脚商人：舆图上随机刷新游商，限时购物<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D004</span>舆图事件点：3D 舆图随机刷新发光事件点，点击触发<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D005</span>舆图天气：域块随天象系统改变外观（落雪/起雾）<span class="tag md">中 · 中</span></li>
+<li><span class="no">D006</span>门派声望：每门派独立声望值与五档称号<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D007</span>门派供奉：供奉灵石换声望与特权<span class="tag md">中 · 小</span></li>
+<li><span class="no">D008</span>客卿制度：声望满可任客卿，享门派福利<span class="tag md">中 · 中</span></li>
+<li><span class="no">D009</span>门派拜山：首次到访门派的拜山事件与见面礼<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D010</span>门派仇杀：与门派交恶会被追杀，需化解<span class="tag md">中 · 中</span></li>
+<li><span class="no">D011</span>门派求援：门派随机发求援事件，驰援有声望<span class="tag md">中 · 中</span></li>
+<li><span class="no">D012</span>势力战：两大门派开战，选边站获得不同奖励<span class="tag md">中 · 大</span></li>
+<li><span class="no">D013</span>门派入侵：魔道入侵门派的守卫事件<span class="tag md">中 · 大</span></li>
+<li><span class="no">D014</span>掌门走访：高声望可约见掌门，得传承任务<span class="tag md">中 · 中</span></li>
+<li><span class="no">D015</span>藏经阁互借：与门派交好可借阅其独门功法<span class="tag md">中 · 中</span></li>
+<li><span class="no">D016</span>拜师入学：可申请入某门派为外门弟子<span class="tag md">中 · 大</span></li>
+<li><span class="no">D017</span>门派秘境：每门派一个专属小秘境<span class="tag md">中 · 大</span></li>
+<li><span class="no">D018</span>门派特产：每门派一件特产道具/丹方<span class="tag md">中 · 中</span></li>
+<li><span class="no">D019</span>门派恩怨志：门派详情聚合其恩怨事件时间线<span class="tag hi">高 · 小</span></li>
+<li><span class="no">D020</span>五域游记：到访成就集：走遍五域得称号<span class="tag md">中 · 小</span></li>
+<li><span class="no">D021</span>舆图笔记：玩家可在地图任意点做笔记标记<span class="tag lo">低 · 小</span></li>
+<li><span class="no">D022</span>盟友召唤：高声望门派可召唤其修士助战<span class="tag md">中 · 中</span></li>
+<li><span class="no">D023</span>门派隐事：声望高后解锁门派隐事支线<span class="tag md">中 · 中</span></li>
+<li><span class="no">D024</span>NPC 好感：与 NPC 互动累计好感，五档关系<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D025</span>结义系统：好感满可结义，获得援助<span class="tag md">中 · 中</span></li>
+<li><span class="no">D026</span>师承系统：可拜 NPC 为师，学独门功法<span class="tag md">中 · 大</span></li>
+<li><span class="no">D027</span>仇敌系统：结仇 NPC 会来寻仇<span class="tag md">中 · 中</span></li>
+<li><span class="no">D028</span>NPC 动态：NPC 随年份境界成长，事件会衰老死亡<span class="tag md">中 · 大</span></li>
+<li><span class="no">D029</span>NPC 相遇：历练中偶遇人物志 NPC 触发对话<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D030</span>NPC 相赠：好感高 NPC 赠礼<span class="tag md">中 · 小</span></li>
+<li><span class="no">D031</span>NPC 委托：NPC 私人委托与门派任务并行<span class="tag md">中 · 中</span></li>
+<li><span class="no">D032</span>人物传记：结识 NPC 自动生成双方交往年表<span class="tag md">中 · 中</span></li>
+<li><span class="no">D033</span>故人重逢：跨域重逢事件的概率提升<span class="tag lo">低 · 小</span></li>
+<li><span class="no">D034</span>五域会盟仪式：天下线完成后会盟可反复互动<span class="tag md">中 · 小</span></li>
+<li><span class="no">D035</span>域特产商路：商会域间商路任务循环<span class="tag md">中 · 中</span></li>
+<li><span class="no">D036</span>舆图成就：隐藏地点发现成就<span class="tag lo">低 · 小</span></li>
+<li><span class="no">D037</span>舆图导航：任务目标点在 3D 舆图上显示光柱<span class="tag hi">高 · 中</span></li>
+<li><span class="no">D038</span>域间走私：灰色商路高利润高风险<span class="tag lo">低 · 中</span></li>
+<li><span class="no">D039</span>海盗劫掠：海疆航线有海盗遭遇战<span class="tag md">中 · 中</span></li>
+<li><span class="no">D040</span>秘境协同：可与 NPC 组队进秘境<span class="tag lo">低 · 大</span></li>
+<li><span class="no">D041</span>门派藏宝图：每门派一张藏宝图碎片收集<span class="tag md">中 · 中</span></li>
+<li><span class="no">D042</span>宗祠祭祀：中域皇朝祭祀事件可参与<span class="tag lo">低 · 小</span></li>
+<li><span class="no">D043</span>佛窟巡礼：西域佛窟巡礼得心法<span class="tag lo">低 · 中</span></li>
+<li><span class="no">D044</span>冰原猎队：北域冰原组队猎魔<span class="tag md">中 · 中</span></li>
+<li><span class="no">D045</span>巫蛊和解：南域巫门蛊害化解支线<span class="tag lo">低 · 中</span></li>
+<li><span class="no">D046</span>剑冢问剑：东域剑冢问剑挑战<span class="tag md">中 · 中</span></li>
+<li><span class="no">D047</span>书院讲学：中域书院听讲得悟性<span class="tag lo">低 · 小</span></li>
+<li><span class="no">D048</span>商会护票：西域商会护票任务<span class="tag lo">低 · 小</span></li>
+<li><span class="no">D049</span>鬼市夜市：幽冥殿鬼市限时开放<span class="tag md">中 · 中</span></li>
+<li><span class="no">D050</span>龙脉探源：五域龙脉探源长线支线<span class="tag md">中 · 大</span></li>
+<li><span class="no">D051</span>域界巡查：任巡查使巡五域平冤案<span class="tag lo">低 · 大</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-E">
+<div class="cat-head"><span class="cn">E 任务与事件</span><span class="cd">把 160 条任务做成有生命的故事网</span><span class="cc">51 条</span></div>
+<ul class="rec">
+<li><span class="no">E001</span>任务日志页：独立任务日志面板：进行中/已完成/已放弃<span class="tag hi">高 · 中</span></li>
+<li><span class="no">E002</span>任务进度存档：跨档保存任务进度，中断可续<span class="tag hi">高 · 中</span></li>
+<li><span class="no">E003</span>任务失败处理：任务可失败，有后果但不死局<span class="tag md">中 · 中</span></li>
+<li><span class="no">E004</span>任务放弃：允许放弃并接受少量声望损失<span class="tag hi">高 · 小</span></li>
+<li><span class="no">E005</span>限时任务：限时悬赏，逾期消失<span class="tag md">中 · 中</span></li>
+<li><span class="no">E006</span>连环任务：三段连环任务自动接续<span class="tag md">中 · 中</span></li>
+<li><span class="no">E007</span>任务链图：天下线任务链可视化路线图<span class="tag md">中 · 中</span></li>
+<li><span class="no">E008</span>隐藏任务：特定行为触发的隐藏任务与成就<span class="tag md">中 · 中</span></li>
+<li><span class="no">E009</span>随机悬赏榜：各域悬赏榜每日刷新<span class="tag md">中 · 中</span></li>
+<li><span class="no">E010</span>护送任务扩展：护送对象可对话有性格<span class="tag lo">低 · 中</span></li>
+<li><span class="no">E011</span>收集任务：指定收集任务与图鉴联动<span class="tag md">中 · 小</span></li>
+<li><span class="no">E012</span>解谜任务：符文/机关解谜类任务<span class="tag md">中 · 大</span></li>
+<li><span class="no">E013</span>多结局任务：关键任务多结局分支<span class="tag md">中 · 大</span></li>
+<li><span class="no">E014</span>任务评分：按用时/伤亡给评价，高分加成<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E015</span>任务回顾：完成时显示剧情小结<span class="tag md">中 · 小</span></li>
+<li><span class="no">E016</span>NPC 感谢信：完成任务后收到委托人书信<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E017</span>跨域任务：需要跨域完成的大型任务<span class="tag md">中 · 大</span></li>
+<li><span class="no">E018</span>事件式任务：年度事件可直接转化为任务<span class="tag md">中 · 中</span></li>
+<li><span class="no">E019</span>支线重制：支线支持二次接取拿不同结局<span class="tag lo">低 · 中</span></li>
+<li><span class="no">E020</span>任务难度自适应：按当前境界微调难度提示<span class="tag md">中 · 小</span></li>
+<li><span class="no">E021</span>任务推荐：按境界/位置推荐合适任务<span class="tag hi">高 · 小</span></li>
+<li><span class="no">E022</span>任务日历：任务按年份节点的日历视图<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E023</span>组队任务：与 NPC 组队完成的任务<span class="tag md">中 · 大</span></li>
+<li><span class="no">E024</span>连环追踪：已追踪任务在 HUD 显示最近目标<span class="tag hi">高 · 小</span></li>
+<li><span class="no">E025</span>任务收藏夹：任务可收藏分夹管理<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E026</span>成就化任务：任务完成度总成就<span class="tag md">中 · 小</span></li>
+<li><span class="no">E027</span>任务重演：已完成任务可重演剧情（无奖励）<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E028</span>域线补全：每域域线可补录番外一话<span class="tag lo">低 · 中</span></li>
+<li><span class="no">E029</span>天下线彩蛋：mq60 完成后舆图永久加彩虹桥<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E030</span>任务语音提示：完成任务的提示音（可选）<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E031</span>任务失败补偿：失败任务给情报型补偿<span class="tag md">中 · 小</span></li>
+<li><span class="no">E032</span>门派任务池扩容：宗门任务池按职阶再加二十条<span class="tag md">中 · 中</span></li>
+<li><span class="no">E033</span>委托人口传：新宗门任务全部带两段委托人长台词<span class="tag md">中 · 中</span></li>
+<li><span class="no">E034</span>任务节气化：节气日特殊任务（清明祭祖等）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">E035</span>任务志书：完成任务印成志书可翻阅<span class="tag lo">低 · 中</span></li>
+<li><span class="no">E036</span>悬赏画像：悬赏目标妖兽配画像<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E037</span>护法任务：替人护法闭关的任务<span class="tag md">中 · 小</span></li>
+<li><span class="no">E038</span>寻药任务：指定药材寻采任务与药性说明<span class="tag md">中 · 小</span></li>
+<li><span class="no">E039</span>传信任务：跨域传信剧情任务<span class="tag md">中 · 小</span></li>
+<li><span class="no">E040</span>查案任务：中域查案推理任务<span class="tag md">中 · 大</span></li>
+<li><span class="no">E041</span>斗法任务：与敌对修士公开斗法<span class="tag md">中 · 中</span></li>
+<li><span class="no">E042</span>赈灾任务：灾年赈灾提升声望<span class="tag md">中 · 小</span></li>
+<li><span class="no">E043</span>护山任务：门派护山大阵维护任务<span class="tag md">中 · 小</span></li>
+<li><span class="no">E044</span>夺宝任务：多方争夺宝物的竞争任务<span class="tag md">中 · 中</span></li>
+<li><span class="no">E045</span>教诲任务：教导低阶弟子任务<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E046</span>任务梯度表：任务面板按境界分段展示<span class="tag hi">高 · 小</span></li>
+<li><span class="no">E047</span>任务统计：已做任务类型统计<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E048</span>任务速记：接取时自动写日志一条<span class="tag md">中 · 小</span></li>
+<li><span class="no">E049</span>联动抽卡：完成天下线解锁专属抽卡池<span class="tag md">中 · 中</span></li>
+<li><span class="no">E050</span>任务提示自定义：可关闭任务指引保持探索感<span class="tag lo">低 · 小</span></li>
+<li><span class="no">E051</span>任务文案校对：统一五域任务文案的称谓与语气<span class="tag md">中 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-F">
+<div class="cat-head"><span class="cn">F 内容扩充</span><span class="cd">向千门万法进发</span><span class="cc">60 条</span></div>
+<ul class="rec">
+<li><span class="no">F001</span>事件库扩容：年度事件扩至 1500 条，补齐 A1/A6/A8 缺失批次与 A7 重写<span class="tag hi">高 · 大</span></li>
+<li><span class="no">F002</span>事件联动门派：三成新事件引用五域门派与 NPC<span class="tag hi">高 · 中</span></li>
+<li><span class="no">F003</span>节日事件：仙历节日事件（灯会/庙会/大典）<span class="tag md">中 · 中</span></li>
+<li><span class="no">F004</span>天象扩容：天象表由 8 扩至 24 种<span class="tag md">中 · 中</span></li>
+<li><span class="no">F005</span>事件链扩容：事件链由 4 条扩至 16 条<span class="tag md">中 · 中</span></li>
+<li><span class="no">F006</span>抉择扩容：抉择事件扩至 120 条<span class="tag md">中 · 大</span></li>
+<li><span class="no">F007</span>功法扩容：功法 30 至 60 门，五域各门派一门独门<span class="tag hi">高 · 大</span></li>
+<li><span class="no">F008</span>丹方扩容：丹方 30 至 60 方，含五行系列<span class="tag md">中 · 中</span></li>
+<li><span class="no">F009</span>装备套装：套装系统：集齐三件触发套装效果<span class="tag hi">高 · 中</span></li>
+<li><span class="no">F010</span>法宝扩展：法宝独立分类与技能<span class="tag md">中 · 大</span></li>
+<li><span class="no">F011</span>机缘卡扩容：机缘卡 99 至 150 张<span class="tag md">中 · 中</span></li>
+<li><span class="no">F012</span>秘境扩容：秘境 21 至 30 处，五域各加两处<span class="tag md">中 · 大</span></li>
+<li><span class="no">F013</span>妖兽图鉴扩容：妖兽 120 至 200 种，附妖志小传<span class="tag md">中 · 大</span></li>
+<li><span class="no">F014</span>妖兽生态：妖兽有栖息地/习性描述，影响遭遇<span class="tag lo">低 · 中</span></li>
+<li><span class="no">F015</span>结局扩展：结局由单一飞升扩为 8 种（兵解/坐化/成魔等）<span class="tag hi">高 · 大</span></li>
+<li><span class="no">F016</span>诗词集：境界突破时解锁对应诗句收藏<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F017</span>杂闻录：年鉴事件汇编成《仙闻录》可翻阅<span class="tag md">中 · 中</span></li>
+<li><span class="no">F018</span>五域风物志：每个域的风物/物产/习俗小百科<span class="tag md">中 · 中</span></li>
+<li><span class="no">F019</span>门派志补完：每门派加一句门派谚语<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F020</span>NPC 语录：高频 NPC 各有三句口头禅<span class="tag md">中 · 中</span></li>
+<li><span class="no">F021</span>对话分支：历练对话支持多分支应答<span class="tag md">中 · 大</span></li>
+<li><span class="no">F022</span>书信系统：NPC 来信，择时回信<span class="tag md">中 · 中</span></li>
+<li><span class="no">F023</span>说书人：说书人讲述玩家事迹（随机吐槽）<span class="tag md">中 · 小</span></li>
+<li><span class="no">F024</span>碑文拓印：古迹拓碑收集玩法<span class="tag lo">低 · 中</span></li>
+<li><span class="no">F025</span>秘闻传闻：酒馆传闻指向隐藏机缘<span class="tag md">中 · 小</span></li>
+<li><span class="no">F026</span>妖兽驯化：稀有妖兽可驯化为坐骑<span class="tag lo">低 · 大</span></li>
+<li><span class="no">F027</span>坐骑系统：坐骑影响赶路与背负<span class="tag lo">低 · 中</span></li>
+<li><span class="no">F028</span>灵植图鉴：灵草图谱与药性说明<span class="tag md">中 · 小</span></li>
+<li><span class="no">F029</span>丹方手札：炼丹失败也累积手札经验<span class="tag md">中 · 小</span></li>
+<li><span class="no">F030</span>器谱：炼器图谱与失传配方<span class="tag md">中 · 中</span></li>
+<li><span class="no">F031</span>阵图收集：古阵图残页收集与复原<span class="tag md">中 · 中</span></li>
+<li><span class="no">F032</span>符箓图鉴：符箓功效与画符小知识<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F033</span>妖丹品级：妖丹分品，影响炼丹与交易<span class="tag md">中 · 小</span></li>
+<li><span class="no">F034</span>秘境日志：秘境探索记录汇编<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F035</span>器物来历：每件装备一句来历小注<span class="tag md">中 · 小</span></li>
+<li><span class="no">F036</span>门派乱入：历练中随机遭遇门派弟子（善/恶）<span class="tag md">中 · 小</span></li>
+<li><span class="no">F037</span>机缘连锁：连续机缘触发连锁小剧情<span class="tag md">中 · 小</span></li>
+<li><span class="no">F038</span>天外飞宝：天降宝物砸中的喜剧事件<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F039</span>仙鹤传书：随机仙鹤传书小惊喜<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F040</span>梦境系统：闭关入梦，梦里短暂体验他人一生<span class="tag md">中 · 大</span></li>
+<li><span class="no">F041</span>回忆杀：与老 NPC 重逢触发回忆片段<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F042</span>五域方言：南域北域 NPC 台词带方言腔<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F043</span>碑林：玩家成就刻碑，留名五域<span class="tag md">中 · 中</span></li>
+<li><span class="no">F044</span>庙宇香火：玩家飞升后立庙受香火<span class="tag lo">低 · 大</span></li>
+<li><span class="no">F045</span>妖兽报恩：救妖得报恩的小温情事件<span class="tag md">中 · 小</span></li>
+<li><span class="no">F046</span>夺宝奇兵：限时世界夺宝活动事件<span class="tag md">中 · 中</span></li>
+<li><span class="no">F047</span>拍卖行事件：拍卖会竞拍事件<span class="tag md">中 · 中</span></li>
+<li><span class="no">F048</span>仙门招生：门派收徒大典事件<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F049</span>节气养生：节气提示对应修炼小贴士<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F050</span>凡人视角：穿插凡人视角短章，映照修士世界<span class="tag md">中 · 中</span></li>
+<li><span class="no">F051</span>修士通鉴：历代 NPC 的通鉴传记<span class="tag md">中 · 中</span></li>
+<li><span class="no">F052</span>山海经补遗：上古异兽传闻事件<span class="tag md">中 · 中</span></li>
+<li><span class="no">F053</span>遗迹探源：大型遗迹探源跨年剧情<span class="tag md">中 · 大</span></li>
+<li><span class="no">F054</span>域界裂缝：随机域界裂缝副本事件<span class="tag md">中 · 中</span></li>
+<li><span class="no">F055</span>仙盟任务：五域联盟发布的大型合作任务<span class="tag md">中 · 大</span></li>
+<li><span class="no">F056</span>灾年事件：灵潮枯竭的灾年经济事件<span class="tag md">中 · 中</span></li>
+<li><span class="no">F057</span>丰年事件：灵潮大盛的丰年狂欢<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F058</span>掌门密令：高声望触发掌门密令暗线<span class="tag md">中 · 中</span></li>
+<li><span class="no">F059</span>旧约重提：天下线后 NPC 重提旧约的余波事件<span class="tag lo">低 · 小</span></li>
+<li><span class="no">F060</span>轶事笔谈：玩家选择汇总生成《笔谈》一卷<span class="tag md">中 · 中</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-G">
+<div class="cat-head"><span class="cn">G 数值与平衡</span><span class="cd">让每一次取舍都值得</span><span class="cc">35 条</span></div>
+<ul class="rec">
+<li><span class="no">G001</span>修为曲线复核：高境界修为需求与历练产出比例逐段复核<span class="tag hi">高 · 中</span></li>
+<li><span class="no">G002</span>灵石通胀治理：中后期灵石溢出，增设回收口（供奉/拍卖/修理）<span class="tag hi">高 · 中</span></li>
+<li><span class="no">G003</span>升级点经济：道基消耗曲线二次复核，验证取舍压力<span class="tag md">中 · 小</span></li>
+<li><span class="no">G004</span>历练收益曲线：秘境收益随境界递增倍率逐段校准<span class="tag md">中 · 中</span></li>
+<li><span class="no">G005</span>妖兽数值审查：120 妖兽攻防血与秘境倍率交叉校验<span class="tag md">中 · 中</span></li>
+<li><span class="no">G006</span>渡劫成功率曲线：各境界渡劫成功率做期望表<span class="tag md">中 · 小</span></li>
+<li><span class="no">G007</span>丹药性价比：丹药价格与效果性价比排序审查<span class="tag md">中 · 小</span></li>
+<li><span class="no">G008</span>装备成长率：装备强化与境界成长是否脱节<span class="tag md">中 · 中</span></li>
+<li><span class="no">G009</span>心魔经济：心魔增减速率全链路审计<span class="tag md">中 · 小</span></li>
+<li><span class="no">G010</span>寿元收支：寿元消耗事件与恢复途径平衡<span class="tag hi">高 · 中</span></li>
+<li><span class="no">G011</span>机缘卡期望：五档机缘卡期望收益表<span class="tag md">中 · 小</span></li>
+<li><span class="no">G012</span>贡献产出比：任务贡献与兑换物价匹配<span class="tag md">中 · 小</span></li>
+<li><span class="no">G013</span>前期节奏：前十年体验节奏：确保第一次突破在一小时内<span class="tag hi">高 · 小</span></li>
+<li><span class="no">G014</span>中期目标感：筑基到金丹之间目标密度检查<span class="tag md">中 · 中</span></li>
+<li><span class="no">G015</span>后期目标感：化神后内容断层检查与补点<span class="tag md">中 · 中</span></li>
+<li><span class="no">G016</span>死亡代价：死亡惩罚与重来成本评估<span class="tag md">中 · 小</span></li>
+<li><span class="no">G017</span>道基满级规划：9200 点满级后的升级点去向<span class="tag md">中 · 中</span></li>
+<li><span class="no">G018</span>Boss 收益：首领收益是否值得风险<span class="tag md">中 · 小</span></li>
+<li><span class="no">G019</span>成就奖励平衡：24 成就奖励与获取难度对齐<span class="tag lo">低 · 小</span></li>
+<li><span class="no">G020</span>任务奖励梯度：任务奖励随难度梯度复核<span class="tag md">中 · 小</span></li>
+<li><span class="no">G021</span>商人定价：坊市买入卖出差价合理性<span class="tag lo">低 · 小</span></li>
+<li><span class="no">G022</span>灵根差距：各灵根修炼速度差距体验验证<span class="tag md">中 · 小</span></li>
+<li><span class="no">G023</span>变异强度：变异/天灵根强度上限验证<span class="tag md">中 · 小</span></li>
+<li><span class="no">G024</span>闭关倍率上限：闭关倍率叠加后是否失控<span class="tag md">中 · 小</span></li>
+<li><span class="no">G025</span>心魔劫频率：心魔劫触发频率体验调优<span class="tag md">中 · 小</span></li>
+<li><span class="no">G026</span>天劫连败保护：连败保护机制引入<span class="tag md">中 · 小</span></li>
+<li><span class="no">G027</span>秘境解锁节奏：秘境解锁与境界推进同步性<span class="tag md">中 · 小</span></li>
+<li><span class="no">G028</span>NPC 强度：遭遇 NPC 修士强度参照玩家境界<span class="tag md">中 · 中</span></li>
+<li><span class="no">G029</span>任务触发密度：事件/任务/机缘三者密度错峰<span class="tag md">中 · 中</span></li>
+<li><span class="no">G030</span>多周目继承：轮回继承数值上限设计<span class="tag lo">低 · 中</span></li>
+<li><span class="no">G031</span>经济回收闭环：灵石产出与回收全链路图<span class="tag hi">高 · 中</span></li>
+<li><span class="no">G032</span>数值快照：面板数值历史快照便于回归对比<span class="tag lo">低 · 小</span></li>
+<li><span class="no">G033</span>平衡热修：关键数值集中到一张平衡表<span class="tag hi">高 · 中</span></li>
+<li><span class="no">G034</span>边界值测试：境界/寿元/灵石边界值自动化测试<span class="tag md">中 · 小</span></li>
+<li><span class="no">G035</span>经验倍率审计：全部倍率乘区关系画一张图<span class="tag md">中 · 中</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-H">
+<div class="cat-head"><span class="cn">H 性能与技术</span><span class="cd">把地基再夯实一层</span><span class="cc">35 条</span></div>
+<ul class="rec">
+<li><span class="no">H001</span>年鉴未历页分页：未历页 1117 卡加分页或虚拟滚动（补未竟项）<span class="tag hi">高 · 小</span></li>
+<li><span class="no">H002</span>事件批次闭环：补齐 A1/A6/A8 与重写 A7，构建器恢复严格模式<span class="tag hi">高 · 大</span></li>
+<li><span class="no">H003</span>expGain 口径统一：年度事件修为接入功法 expGain（口径一致性）<span class="tag md">中 · 小</span></li>
+<li><span class="no">H004</span>存档体积治理：evLog 设上限（保留最近 800 条），旧条目归档<span class="tag hi">高 · 小</span></li>
+<li><span class="no">H005</span>存档压缩：存档 JSON 关键字段短键名压缩<span class="tag md">中 · 中</span></li>
+<li><span class="no">H006</span>存档校验：存档加 checksum，损坏提示<span class="tag md">中 · 小</span></li>
+<li><span class="no">H007</span>多存档槽：三槽位存档轮换<span class="tag hi">高 · 中</span></li>
+<li><span class="no">H008</span>导出导入：存档导出为文本/导入恢复<span class="tag hi">高 · 小</span></li>
+<li><span class="no">H009</span>自动备份：每小时自动滚动备份三份<span class="tag md">中 · 小</span></li>
+<li><span class="no">H010</span>懒渲染：人物志/年鉴切页时再渲染，非一次性<span class="tag md">中 · 中</span></li>
+<li><span class="no">H011</span>DOM 复用：列表页翻页复用节点而非重建<span class="tag lo">低 · 中</span></li>
+<li><span class="no">H012</span>事件监听治理：全局监听数量审计与惰性绑定<span class="tag md">中 · 小</span></li>
+<li><span class="no">H013</span>MutationObserver 限流：按钮提示 observer 合并批次<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H014</span>color-mix 降级：不支持 color-mix 的内核回退固定色<span class="tag md">中 · 小</span></li>
+<li><span class="no">H015</span>3D 性能档：低端设备自动降级关闭浮动动画<span class="tag md">中 · 小</span></li>
+<li><span class="no">H016</span>requestAnimationFrame：自动旋转用 rAF 替代 setInterval<span class="tag md">中 · 小</span></li>
+<li><span class="no">H017</span>内存审计：长局内存增长测试<span class="tag md">中 · 中</span></li>
+<li><span class="no">H018</span>错误上报：运行时错误收集到隐藏面板<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H019</span>构建体积预算：build.js 加体积预算告警（分模块）<span class="tag md">中 · 小</span></li>
+<li><span class="no">H020</span>代码压缩发布：发布版可选去注释压缩<span class="tag lo">低 · 中</span></li>
+<li><span class="no">H021</span>单元测试扩充：引擎纯函数单测覆盖到 300 例<span class="tag md">中 · 大</span></li>
+<li><span class="no">H022</span>回归自动化：一键脚本串全部测试出报告<span class="tag hi">高 · 小</span></li>
+<li><span class="no">H023</span>版本快照：每版本产物与测试报告归档<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H024</span>数据校验扩展：契约校验加篇幅上限检查<span class="tag md">中 · 小</span></li>
+<li><span class="no">H025</span>命名规范扫描：驼峰/蛇形混用扫描<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H026</span>跨浏览器测试：Firefox/Safari 关键路径验证<span class="tag md">中 · 中</span></li>
+<li><span class="no">H027</span>移动端真机：iOS Safari 触屏与存储验证<span class="tag md">中 · 中</span></li>
+<li><span class="no">H028</span>PWA：加 manifest 与离线缓存<span class="tag lo">低 · 中</span></li>
+<li><span class="no">H029</span>性能采样：帧率与长任务采样面板<span class="tag lo">低 · 中</span></li>
+<li><span class="no">H030</span>首屏优化：入道页资源内联优先加载<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H031</span>防作弊：存档字段范围校验防溢出作弊<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H032</span>时区无关：存档时间戳全部 UTC<span class="tag lo">低 · 小</span></li>
+<li><span class="no">H033</span>日志上限：主日志 DOM 条数上限回收<span class="tag md">中 · 小</span></li>
+<li><span class="no">H034</span>面板渲染计数：重渲染频率统计找出热点<span class="tag md">中 · 小</span></li>
+<li><span class="no">H035</span>文档同步：docs 目录补架构说明与契约索引<span class="tag md">中 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-I">
+<div class="cat-head"><span class="cn">I 无障碍与规范</span><span class="cd">让更多人修得动仙</span><span class="cc">25 条</span></div>
+<ul class="rec">
+<li><span class="no">I001</span>全键盘通关：不依赖鼠标可完成全部核心操作<span class="tag md">中 · 大</span></li>
+<li><span class="no">I002</span>对比度审查：全部文字色对背景做 WCAG AA 对比度审计<span class="tag hi">高 · 中</span></li>
+<li><span class="no">I003</span>色盲模式：红绿区分处加形状冗余<span class="tag md">中 · 小</span></li>
+<li><span class="no">I004</span>大字号档：适老化大字号模式一键切换<span class="tag hi">高 · 小</span></li>
+<li><span class="no">I005</span>读屏语义：关键面板补 role/aria-label<span class="tag md">中 · 中</span></li>
+<li><span class="no">I006</span>焦点顺序：面板内 Tab 顺序符合视觉顺序<span class="tag md">中 · 小</span></li>
+<li><span class="no">I007</span>动效豁免：全部装饰动画尊重 reduced-motion<span class="tag hi">高 · 小</span></li>
+<li><span class="no">I008</span>闪烁控制：无三秒内三次以上闪烁元素<span class="tag md">中 · 小</span></li>
+<li><span class="no">I009</span>按钮最小尺寸：触屏按钮命中区不小于 44px<span class="tag hi">高 · 小</span></li>
+<li><span class="no">I010</span>误触防护：危险按钮远离高频按钮<span class="tag md">中 · 小</span></li>
+<li><span class="no">I011</span>文字可选中：文案允许选中复制<span class="tag lo">低 · 小</span></li>
+<li><span class="no">I012</span>语言规范：全项目术语表统一（升级点/贡献/修为）<span class="tag md">中 · 小</span></li>
+<li><span class="no">I013</span>繁简校验自动化：繁体检查加入 CI 断言<span class="tag hi">高 · 小</span></li>
+<li><span class="no">I014</span>拼音辅助：生僻功法名加注音（可选）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">I015</span>色弱可辨：五大域在色弱下仍可区分（加纹理）<span class="tag md">中 · 中</span></li>
+<li><span class="no">I016</span>声音提示替代：关键提示有视觉冗余，不依赖纯色<span class="tag md">中 · 小</span></li>
+<li><span class="no">I017</span>低视力模式：去掉渐变与低对比装饰<span class="tag md">中 · 小</span></li>
+<li><span class="no">I018</span>窗口标题同步：document.title 随面板更新<span class="tag lo">低 · 小</span></li>
+<li><span class="no">I019</span>屏幕阅读测试：NVDA 走查主流程<span class="tag lo">低 · 中</span></li>
+<li><span class="no">I020</span>输入法兼容：输入框不吞快捷键（已部分处理，全覆盖）<span class="tag md">中 · 小</span></li>
+<li><span class="no">I021</span>手柄导航：手柄十字键导航实验<span class="tag lo">低 · 大</span></li>
+<li><span class="no">I022</span>触觉反馈：支持设备关键操作加震动<span class="tag lo">低 · 小</span></li>
+<li><span class="no">I023</span>操作确认音：可选读出操作结果（语音合成）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">I024</span>帮助浮层统一样式：title 提示与富浮层统一样式<span class="tag md">中 · 小</span></li>
+<li><span class="no">I025</span>界面语言预留：字符串集中表，预留多语言<span class="tag lo">低 · 大</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-J">
+<div class="cat-head"><span class="cn">J 音视反馈</span><span class="cd">听得见的仙气</span><span class="cc">25 条</span></div>
+<ul class="rec">
+<li><span class="no">J001</span>背景乐：可选古风背景乐（本地合成或授权音源，保持零远程）<span class="tag md">中 · 大</span></li>
+<li><span class="no">J002</span>环境音：闭关流水/历练风声/坊市人声<span class="tag md">中 · 中</span></li>
+<li><span class="no">J003</span>操作音：按钮/购买/升级轻音效<span class="tag hi">高 · 中</span></li>
+<li><span class="no">J004</span>突破音：突破成功钟声与失败闷响<span class="tag hi">高 · 小</span></li>
+<li><span class="no">J005</span>渡劫雷声：天劫雷鸣音效<span class="tag md">中 · 小</span></li>
+<li><span class="no">J006</span>抽卡音：机缘抽卡翻牌音与稀有度变调<span class="tag md">中 · 小</span></li>
+<li><span class="no">J007</span>成就音：成就达成仙乐短句<span class="tag md">中 · 小</span></li>
+<li><span class="no">J008</span>事件音：仙变事件独特音效<span class="tag md">中 · 小</span></li>
+<li><span class="no">J009</span>战斗音：出剑/受击/暴击三组音<span class="tag md">中 · 中</span></li>
+<li><span class="no">J010</span>心魔低语：心魔高时低语声（可选）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">J011</span>音量分控：音乐/音效/总控三滑杆<span class="tag hi">高 · 小</span></li>
+<li><span class="no">J012</span>静音一键：HUD 静音开关与记忆<span class="tag hi">高 · 小</span></li>
+<li><span class="no">J013</span>音效开关持久化：声音偏好入存档<span class="tag md">中 · 小</span></li>
+<li><span class="no">J014</span>震动反馈：移动端关键操作震动<span class="tag lo">低 · 小</span></li>
+<li><span class="no">J015</span>屏幕闪光：渡劫落雷屏幕轻闪（可关）<span class="tag lo">低 · 小</span></li>
+<li><span class="no">J016</span>粒子引擎：轻量 CSS 粒子系统供复用<span class="tag md">中 · 中</span></li>
+<li><span class="no">J017</span>突破粒子：突破成功金粒上升<span class="tag md">中 · 小</span></li>
+<li><span class="no">J018</span>飞升粒子：飞升虹光粒子<span class="tag lo">低 · 中</span></li>
+<li><span class="no">J019</span>水波反馈：3D 舆图点击处水波纹<span class="tag md">中 · 小</span></li>
+<li><span class="no">J020</span>页面转场：面板切换微转场<span class="tag lo">低 · 小</span></li>
+<li><span class="no">J021</span>按钮按压回弹：按压回弹动画统一<span class="tag lo">低 · 小</span></li>
+<li><span class="no">J022</span>进度光效：长任务进度条流光<span class="tag lo">低 · 小</span></li>
+<li><span class="no">J023</span>状态呼吸：残血/心魔状态呼吸提示统一<span class="tag md">中 · 小</span></li>
+<li><span class="no">J024</span>标志性音效：五域各一段主题动机（域音乐标签）<span class="tag lo">低 · 大</span></li>
+<li><span class="no">J025</span>音效测试页：隐藏音效试听页便于调音<span class="tag lo">低 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-K">
+<div class="cat-head"><span class="cn">K 元游戏与长线</span><span class="cd">让这一局值得再来一局</span><span class="cc">40 条</span></div>
+<ul class="rec">
+<li><span class="no">K001</span>生涯统计面板：修炼时长/击杀/炼丹/任务全维度统计<span class="tag hi">高 · 中</span></li>
+<li><span class="no">K002</span>称号系统：按成就/行为授予称号，可佩戴展示<span class="tag md">中 · 中</span></li>
+<li><span class="no">K003</span>传记生成：自动生成玩家传记长文（可导出）<span class="tag md">中 · 中</span></li>
+<li><span class="no">K004</span>图鉴完成度：总完成度百分比与收集奖励<span class="tag md">中 · 中</span></li>
+<li><span class="no">K005</span>多周目遗产：轮回可继承称号/图鉴/部分功法熟练<span class="tag md">中 · 大</span></li>
+<li><span class="no">K006</span>周目挑战：二周目高难模式（敌强十倍奖励三倍）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K007</span>速通计时：内置计时与分段记录<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K008</span>排行榜（本地）：历世生涯数据本地排行<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K009</span>家族谱系：轮回转生后与前世关系谱<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K010</span>宿敌系统：每世随机宿敌，跨周目成长<span class="tag md">中 · 大</span></li>
+<li><span class="no">K011</span>世界观编年史：玩家经历自动编年为仙史<span class="tag md">中 · 中</span></li>
+<li><span class="no">K012</span>道号系统：境界突破可自取道号<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K013</span>画像系统：捏脸级外观自定（发色/服饰）<span class="tag lo">低 · 大</span></li>
+<li><span class="no">K014</span>洞府名片：洞府可展示给访客（本地模拟）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K015</span>收藏陈列室：洞府展示稀有收藏<span class="tag md">中 · 中</span></li>
+<li><span class="no">K016</span>手账系统：玩家手账可贴贴纸/批注<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K017</span>节气活动：现实节气联动小活动<span class="tag md">中 · 中</span></li>
+<li><span class="no">K018</span>生日事件：玩家设定生日，当天特殊事件<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K019</span>签到日历：月度签到卡与补签<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K020</span>邮件系统：系统与 NPC 来信统一收件箱<span class="tag md">中 · 中</span></li>
+<li><span class="no">K021</span>客服问答：内置 FAQ 与问题反馈入口<span class="tag md">中 · 小</span></li>
+<li><span class="no">K022</span>成就积分：成就积分商城（外观类）<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K023</span>隐藏结局收集：多结局收集墙<span class="tag md">中 · 中</span></li>
+<li><span class="no">K024</span>传说武器收集：全游戏十件传说武器收集线<span class="tag md">中 · 大</span></li>
+<li><span class="no">K025</span>五域都巡礼：走遍 50 门派的巡礼大成就<span class="tag md">中 · 小</span></li>
+<li><span class="no">K026</span>人物关系网：已识 NPC 关系网可视化<span class="tag md">中 · 中</span></li>
+<li><span class="no">K027</span>势力版图：随剧情推进的势力版图变化展示<span class="tag md">中 · 中</span></li>
+<li><span class="no">K028</span>仙谱排行：NPC 群像的境界排行实时榜<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K029</span>命格系统：开局抽命格（大器晚成/天纵奇才等）<span class="tag md">中 · 中</span></li>
+<li><span class="no">K030</span>本命年：生肖本命年事件<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K031</span>轮回者：NPC 中藏轮回者，跨周目认得你<span class="tag lo">低 · 大</span></li>
+<li><span class="no">K032</span>天道留言：历代玩家存档留言串成天道石碑<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K033</span>生涯报告：年末自动生成年度修行报告<span class="tag hi">高 · 小</span></li>
+<li><span class="no">K034</span>里程碑庆祝：千日/百日修行里程碑庆祝<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K035</span>新手保护期：前十年无追杀类事件<span class="tag md">中 · 小</span></li>
+<li><span class="no">K036</span>难度选择：开局选难度（悠闲/标准/苦修）<span class="tag hi">高 · 小</span></li>
+<li><span class="no">K037</span>无战斗模式：纯经营养成模式选项<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K038</span>极简模式：只保留核心循环的极简皮肤<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K039</span>剧本模式：内置三个官方剧本（散修/世家/魔胎）<span class="tag md">中 · 大</span></li>
+<li><span class="no">K040</span>创意工坊：本地剧本编辑器雏形<span class="tag lo">低 · 大</span></li>
+<li><span class="no">K041</span>道友留言板：本地模拟其他道友在洞府留笔墨<span class="tag md">中 · 小</span></li>
+<li><span class="no">K042</span>心愿单：想收集的物品清单，获得时提醒<span class="tag md">中 · 小</span></li>
+<li><span class="no">K043</span>生涯称号墙：所得称号陈列页可翻阅<span class="tag lo">低 · 小</span></li>
+<li><span class="no">K044</span>图鉴页签拆分：图鉴大页拆为子页签降渲染压<span class="tag md">中 · 小</span></li>
+<li><span class="no">K045</span>关键时刻回放：突破/飞升瞬间的画面快照收藏<span class="tag lo">低 · 中</span></li>
+<li><span class="no">K046</span>五域巡游模式：卸下目标的观光漫游模式<span class="tag lo">低 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-L">
+<div class="cat-head"><span class="cn">L 引导与帮助</span><span class="cd">让每位道友都能入门</span><span class="cc">25 条</span></div>
+<ul class="rec">
+<li><span class="no">L001</span>新手三步引导：首次进入的三步气泡引导（闭关/突破/历练）<span class="tag hi">高 · 小</span></li>
+<li><span class="no">L002</span>首次功能引导：每个功能首次打开时一句功能说明<span class="tag md">中 · 小</span></li>
+<li><span class="no">L003</span>入门攻略：游戏内「入门指南」面板（图文化）<span class="tag hi">高 · 中</span></li>
+<li><span class="no">L004</span>术语词典：面板内术语即点即释<span class="tag md">中 · 小</span></li>
+<li><span class="no">L005</span>境界路线图：境界体系可视化路线图页<span class="tag md">中 · 小</span></li>
+<li><span class="no">L006</span>系统关系图：系统联动关系一图流<span class="tag md">中 · 中</span></li>
+<li><span class="no">L007</span>常见问题：十问十答内置<span class="tag md">中 · 小</span></li>
+<li><span class="no">L008</span>数值说明：概率/倍率计算方式透明化面板<span class="tag md">中 · 小</span></li>
+<li><span class="no">L009</span>更新日志：游戏内查看版本更新日志<span class="tag md">中 · 小</span></li>
+<li><span class="no">L010</span>反馈入口：一键复制环境信息便于反馈<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L011</span>引导可跳过：全部引导可跳过并记忆<span class="tag hi">高 · 小</span></li>
+<li><span class="no">L012</span>示例存档：提供三个不同进度的示例存档体验<span class="tag lo">低 · 中</span></li>
+<li><span class="no">L013</span>演示模式：标题页自动演示画面<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L014</span>提示分级：提示密度三档设置<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L015</span>操作回放：复盘最近一次死亡过程<span class="tag md">中 · 中</span></li>
+<li><span class="no">L016</span>死亡教学：死亡时给出针对性建议<span class="tag hi">高 · 小</span></li>
+<li><span class="no">L017</span>瓶颈教学：卡境界时给可行方案列表<span class="tag hi">高 · 小</span></li>
+<li><span class="no">L018</span>经济教学：首次灵石过万时给理财提示<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L019</span>事件图例：年鉴图标图例说明<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L020</span>地图教学：3D 舆图首次进入的手势教学<span class="tag hi">高 · 小</span></li>
+<li><span class="no">L021</span>悬浮教学：首次悬浮卡片时讲解详情含义<span class="tag md">中 · 小</span></li>
+<li><span class="no">L022</span>版本迁移说明：大版本更新后的新功能弹窗<span class="tag md">中 · 小</span></li>
+<li><span class="no">L023</span>Glossary 搜索：词典支持搜索<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L024</span>多语言帮助：帮助面板预留语言切换<span class="tag lo">低 · 大</span></li>
+<li><span class="no">L025</span>引导完成度：引导完成度标记与奖励<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L026</span>动图教程：核心操作动图演示页<span class="tag md">中 · 中</span></li>
+<li><span class="no">L027</span>引导重看：帮助面板可重播新手引导<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L028</span>速查表页：可打印的快捷键与公式速查<span class="tag lo">低 · 小</span></li>
+<li><span class="no">L029</span>首次死亡关怀：身死后温暖文案与再来一次鼓励<span class="tag md">中 · 小</span></li>
+</ul>
+</div>
+
+<div class="cat" id="cat-M">
+<div class="cat-head"><span class="cn">M 存档与数据</span><span class="cd">守护道友的每一段岁月</span><span class="cc">20 条</span></div>
+<ul class="rec">
+<li><span class="no">M001</span>存档加密：存档加轻混淆防手改<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M002</span>存档兼容测试集：五代存档样例自动回归<span class="tag hi">高 · 中</span></li>
+<li><span class="no">M003</span>存档迁移向导：跨大版本迁移时说明变更<span class="tag md">中 · 小</span></li>
+<li><span class="no">M004</span>云同步预留：导出格式兼容未来云同步<span class="tag lo">低 · 中</span></li>
+<li><span class="no">M005</span>自动存档点：关键节点（突破/任务完成）自动存<span class="tag hi">高 · 小</span></li>
+<li><span class="no">M006</span>存档列表：存档管理面板（时间/境界/年份预览）<span class="tag hi">高 · 中</span></li>
+<li><span class="no">M007</span>只读回放：任意存档可只读打开参观<span class="tag lo">低 · 中</span></li>
+<li><span class="no">M008</span>坏档自救：坏档自动回退上一份好档<span class="tag hi">高 · 中</span></li>
+<li><span class="no">M009</span>存储告警：localStorage 快满时告警并建议导出<span class="tag md">中 · 小</span></li>
+<li><span class="no">M010</span>跨设备迁移：导出二维码/文本跨设备迁移<span class="tag md">中 · 中</span></li>
+<li><span class="no">M011</span>隐私声明：本地数据不出设备的声明<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M012</span>数据清理：清理面板：缓存/旧档/日志分别清<span class="tag md">中 · 小</span></li>
+<li><span class="no">M013</span>导入校验：导入存档严格 schema 校验<span class="tag hi">高 · 小</span></li>
+<li><span class="no">M014</span>版本戳：存档带版本戳与兼容范围<span class="tag md">中 · 小</span></li>
+<li><span class="no">M015</span>备份提醒：七天未备份提醒<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M016</span>存档分享码：把存档编为分享码<span class="tag lo">低 · 中</span></li>
+<li><span class="no">M017</span>回滚点：重要抉择前自动做回滚点<span class="tag md">中 · 中</span></li>
+<li><span class="no">M018</span>并发保护：多标签页同时打开的存档锁<span class="tag md">中 · 小</span></li>
+<li><span class="no">M019</span>隐私模式：无痕浏览下 memStore 提示<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M020</span>统计脱敏：分享统计时脱敏姓名<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M021</span>存档差异对比：两份存档关键数值差异一览<span class="tag md">中 · 中</span></li>
+<li><span class="no">M022</span>存档备注：给每个存档写一句话备忘<span class="tag md">中 · 小</span></li>
+<li><span class="no">M023</span>明文导出：导出为可读 JSON 便于检查<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M024</span>完整性月检：存档完整性定期自检提示<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M025</span>兼容矩阵：各版本存档可否开新档一览<span class="tag lo">低 · 小</span></li>
+<li><span class="no">M026</span>快照对比工具：任选两个时点对比面板数值<span class="tag lo">低 · 小</span></li>
+</ul>
+</div>
+
+<h2>四、TOP30 · v1.5 推荐优先路线</h2>
+<p class="note">以下 30 条为从 560 条中精选的 v1.5 主攻方向，按「先亮后深」排序：先打磨高光与高频（一个版本内可见），再铺长线骨架（跨版本兑现）。</p>
+<ul class="rec top30">
+<li><span class="no">T01</span>金色呼吸统一 / 突破全屏特效 / 主线金框：先把「高光时刻」擦亮<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T02</span>资源数字补间 / 残血警示 / 心魔黑雾：状态可视化三板斧<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T03</span>抉择键盘快选 / 快捷键总览 / 连打按钮：高频操作提速<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T04</span>装备对比 / 批量购买 / 批量使用：消除重复点击<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T05</span>字体缩放 / 长按详情：适老与触屏两大缺口<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T06</span>焦点陷阱 / aria-live：补齐 v1.3 无障碍欠账<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T07</span>寿元规划 / 闭关三式 / 渡劫筹备：核心循环再深一层<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T08</span>贡献兑换台 / 灵田种植：贡献与洞府立刻有用<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T09</span>轮回模式 / 难度选择：多周目骨架<span class="tag hi">高 · 大</span></li>
+<li><span class="no">T10</span>秘境分层：21 处秘境全部获得纵深感<span class="tag hi">高 · 大</span></li>
+<li><span class="no">T11</span>舆图事件点 / 行脚商人：3D 舆图活起来<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T12</span>门派声望体系：50 门派全部可经营关系<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T13</span>NPC 好感与偶遇：500 人不再是名录<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T14</span>任务地图联动 / 门派任务联动：三大模块互通<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T15</span>任务日志页 / 进度存档 / 任务放弃：任务系统补全<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T16</span>任务推荐与梯度表：160 条任务不再难找<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T17</span>连环追踪：追踪任务上 HUD<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T18</span>事件库扩容并闭环 A1/A6/A7/A8：契约全线兑现<span class="tag hi">高 · 大</span></li>
+<li><span class="no">T19</span>功法扩容至 60 门（门派独门）：与 50 门派咬合<span class="tag hi">高 · 大</span></li>
+<li><span class="no">T20</span>装备套装：50 道具的收集欲放大器<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T21</span>结局扩展至 8 种：重开动力<span class="tag hi">高 · 大</span></li>
+<li><span class="no">T22</span>经济回收闭环 / 灵石通胀治理：中后期体验关键<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T23</span>关键数值集中一张平衡表：为长期调优铺路<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T24</span>多存档槽 / 导出导入 / 坏档自救：数据安全三件套<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T25</span>年鉴未历页分页：最后的千卡渲染隐患<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T26</span>回归自动化一键脚本：每次发版省半小时<span class="tag hi">高 · 小</span></li>
+<li><span class="no">T27</span>对比度审计 / 大字号档 / 44px 命中区：适老适障<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T28</span>音量分控 / 静音记忆 / 操作音：有声更有仙气<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T29</span>生涯统计面板 / 年度修行报告：情感留存<span class="tag hi">高 · 中</span></li>
+<li><span class="no">T30</span>新手三步引导 / 入门指南：新道友流失点收口<span class="tag hi">高 · 中</span></li>
+</ul>
+<h2>五、结语</h2>
+<p>v1.4.2 的底子已经足够稳：668 项回归全绿、契约化内容管线、单文件零依赖。下一版本建议以「<b>点亮与打通</b>」为主题——用 TOP30 前十条把视觉高光与高频操作磨亮，用中间十条把 50 门派、500 人、160 任务三张网互相打通，用最后十条把存档安全与多周目骨架立起来。逐条兑现，仙途自宽。</p>
+<div class="footer">修仙模拟器 · v1.4.2 全方位审查报告 · 生成于 2026-11-30 · 共 544 条建议</div>

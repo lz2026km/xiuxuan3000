@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1626">
+<meta name="format-detection" content="telephone=no">
+<title>修仙模拟器 · 一念飞升</title>
+<style>
+/* ================================================================
+   修仙模拟器 · 视觉体系 v1.1
+   ------------------------------------------------------------
+   目录：
+     0. 设计令牌（颜色 / 文字 / 边框 / 圆角 / 阴影 / 辉光 / 模糊 / 动效）
+     1. 基础重置与页面底
+     2. 应用骨架
+     3. 顶部 HUD（仙气卡片 / 境界盒 / 年度事件条 / 属性条 / 资源胶囊）
+     4. 岁月日志（语义色条 / 仙气事件 / 卷轴委托）
+     5. 底部底座（按钮 / 网格 / 悬浮闭关）
+     6. 底部弹层（抽屉 / 卡片 / 任务 / 列表 / 抽卡 / 图鉴）
+     7. 提示气泡 Toast
+     8. 覆盖层（入道页 / 终局页）
+     9. 动效关键帧
+    10. 矮屏 / 小屏自适应
+    11. 无障碍：降低动态效果
+   ================================================================ */
+
+/* ===================== 0. 设计令牌 ===================== */
+:root{
+  /* ---- 背景层（由深至浅，用于分层叠加）---- */
+  --bg0:#060b14;          /* 最深：页面底 + 遮罩 */
+  --bg1:#0d1626;          /* 底层：主背景 */
+  --bg2:#1b2f4a;          /* 中层：面板底 */
+  --bg3:#243b55;          /* 浅层：卡片 / 高亮面 */
+  --bg4:#2f4a6d;          /* 最浅：悬停面 */
+  --bg-grad-a:rgba(0,191,255,.10);
+  --bg-grad-b:rgba(151,117,250,.09);
+  --bg-grad-c:rgba(255,217,110,.07);
+
+  /* ---- 主色：青（灵气）---- */
+  --cyan:#00bfff;         /* 主色 */
+  --cyan-dim:#0a8db8;     /* 主色·暗 */
+  --cyan-soft:#7ee7ff;    /* 主色·亮 */
+  --cyan-deep:#04516b;    /* 主色·深 */
+  --cyan-a12:rgba(0,191,255,.12);
+  --cyan-a20:rgba(0,191,255,.20);
+  --cyan-a35:rgba(0,191,255,.35);
+
+  /* ---- 辅色：金（仙气 / 资源）---- */
+  --gold:#ffe9a8;
+  --gold-dim:#c9a227;
+  --gold-soft:#fff6d8;
+  --gold-a12:rgba(255,233,168,.12);
+  --gold-a25:rgba(255,233,168,.25);
+  --gold-a45:rgba(255,233,168,.45);
+
+  /* ---- 强调：仙气紫（仙缘 / 奇遇）---- */
+  --violet:#b197fc;
+  --violet-dim:#7048e8;
+  --violet-soft:#e3d9ff;
+  --violet-a15:rgba(177,151,252,.15);
+  --violet-a35:rgba(177,151,252,.35);
+
+  /* ---- 语义色 ---- */
+  --ok:#a9e34b;           /* 成功 / 造化 */
+  --ok-dim:#74b816;
+  --warn:#ffc078;         /* 警告 / 战斗 */
+  --warn-dim:#f08c00;
+  --danger:#ffa8a8;       /* 危险 / 凶兆 */
+  --danger-dim:#e03131;
+  --info:#a5d8ff;         /* 提示 / 功法 */
+  --info-dim:#4dabf7;
+  --jade:#8ce99a;         /* 门派 / 生机 */
+  --jade-dim:#40c057;
+  --lore:#ffd97a;         /* 轰动仙界 */
+
+  /* ---- 文字层级（3 级）---- */
+  --text:#e2f1ff;         /* L1 正文 */
+  --text-2:#c6dcf0;       /* L1 辅文 */
+  --muted:#9dc0da;        /* L2 次要说明 */
+  --dim:#7b9ab4;          /* L3 弱化 / 占位 */
+
+  /* ---- 边框与分隔 ---- */
+  --line:rgba(0,191,255,.26);
+  --line-soft:rgba(0,191,255,.13);
+  --line-strong:rgba(126,231,255,.50);
+  --divider:rgba(157,192,218,.18);
+  --hairline:rgba(255,255,255,.08);
+
+  /* ---- 面板 ---- */
+  --panel:rgba(28,52,80,.72);
+  --panel-solid:#1d3350;
+  --panel-2:rgba(19,34,55,.86);
+  --panel-glass:rgba(31,57,89,.55);
+  --panel-hi:rgba(47,74,109,.42);
+
+  /* ---- 圆角（4 级 + 药丸）---- */
+  --r-xs:5px;
+  --r-sm:8px;
+  --r-md:10px;
+  --r-lg:14px;
+  --r-xl:20px;
+  --r-pill:999px;
+
+  /* ---- 阴影（多档）---- */
+  --shadow:0 6px 24px rgba(0,0,0,.42);
+  --shadow-xs:0 1px 2px rgba(0,0,0,.28);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.30);
+  --shadow-md:0 8px 24px rgba(0,0,0,.40);
+  --shadow-lg:0 16px 44px rgba(0,0,0,.56);
+  --shadow-inset:inset 0 1px 0 rgba(255,255,255,.10);
+
+  /* ---- 辉光 ---- */
+  --glow-cyan:0 0 14px rgba(0,191,255,.38);
+  --glow-gold:0 0 16px rgba(255,217,110,.36);
+  --glow-violet:0 0 18px rgba(151,117,250,.42);
+  --glow-soft:0 0 22px rgba(0,191,255,.18);
+
+  /* ---- 模糊 ---- */
+  --blur-sheet:blur(3px);
+  --blur-overlay:blur(4px);
+
+  /* ---- 动效（过渡 ≤ 0.6s）---- */
+  --dur-1:120ms;
+  --dur-2:200ms;
+  --dur-3:320ms;
+  --dur-4:600ms;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-in-out:cubic-bezier(.45,0,.55,1);   /* v1.4.2 补定义：此前缺失导致 breathe/float/worldBreathe 三处动画全部静默失效 */
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-bounce:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ===================== 1. 基础重置与页面底 ===================== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1100px 620px at 12% -8%, var(--bg-grad-a), transparent 62%),
+    radial-gradient(900px 560px at 92% 6%, var(--bg-grad-b), transparent 60%),
+    radial-gradient(820px 520px at 50% 108%, var(--bg-grad-c), transparent 60%),
+    linear-gradient(168deg,var(--bg1) 0%, #17263c 46%, var(--bg3) 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  font-size:calc(17px * var(--k) * var(--fm)); line-height:1.85;
+  overflow:hidden; overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+  text-rendering:optimizeLegibility;
+}
+button,input{font-family:inherit;font-size:inherit;color:inherit;}
+
+/* 标题层级：h1 ≥28px / h2 ≥21px / h3 ≥18px */
+h1{margin:0;font-size:calc(30px * var(--k) * var(--fm));line-height:1.4;font-weight:800;letter-spacing:1px;}
+h2{margin:0;font-size:calc(22px * var(--k) * var(--fm));line-height:1.4;font-weight:700;letter-spacing:1px;}
+h3{margin:0;font-size:calc(18px * var(--k) * var(--fm));line-height:1.5;font-weight:700;letter-spacing:.5px;}
+
+/* ===================== 2. 应用骨架 ===================== */
+#app{
+  display:flex; flex-direction:column;
+  height:100vh; height:100dvh;
+  max-width:580px; margin:0 auto;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  gap:8px;
+  overflow-y:auto; overflow-x:hidden;   /* 极端矮屏兜底：内容不丢失，可纵向滚动 */
+  overscroll-behavior:contain;
+}
+
+/* ===================== 3. 顶部 HUD ===================== */
+#hud{
+  position:relative; overflow:hidden;
+  background:
+    radial-gradient(460px 150px at 10% -14%, rgba(0,191,255,.20), transparent 70%),
+    radial-gradient(360px 130px at 94% -6%, rgba(255,233,168,.14), transparent 70%),
+    linear-gradient(158deg,rgba(42,70,102,.90),rgba(16,28,46,.94));
+  border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:11px 13px 12px; box-shadow:var(--shadow-md), var(--shadow-inset);
+  flex:0 0 auto;
+}
+/* 顶部细高光线：仙气 */
+#hud::before{
+  content:''; position:absolute; inset:0 0 auto 0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan) 28%,var(--gold-soft) 62%,transparent);
+  opacity:.75;
+}
+/* 底部余晖 */
+#hud::after{
+  content:''; position:absolute; left:8%; right:8%; bottom:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan-a35),transparent);
+  opacity:.6; pointer-events:none;
+}
+.hud-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;}
+.avatar{
+  width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:calc(24px * var(--k) * var(--fm));
+  background:
+    radial-gradient(circle at 34% 28%, rgba(126,231,255,.55), transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(0,191,255,.24), rgba(0,191,255,.04) 78%);
+  border:1px solid var(--line);
+  box-shadow:inset 0 0 14px rgba(0,191,255,.22), 0 0 12px rgba(0,191,255,.14);
+  text-shadow:0 0 10px rgba(126,231,255,.5);
+}
+.who{flex:1 1 0;min-width:0;line-height:1.4;}
+.who .name{font-size:calc(19px * var(--k) * var(--fm));font-weight:700;color:var(--cyan-soft);letter-spacing:1px;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 12px rgba(0,191,255,.28);}
+.who .sub{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);line-height:1.5;}
+
+/* 境界盒：内发光 + 刻度感 */
+.realm-box{
+  position:relative;text-align:right;flex:0 0 auto;
+  background:linear-gradient(160deg,rgba(0,191,255,.24),rgba(0,191,255,.05));
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:5px 11px 7px;line-height:1.4;
+  box-shadow:inset 0 0 14px rgba(0,191,255,.18), 0 0 12px rgba(0,191,255,.10);
+}
+.realm-box::before{ /* 刻度尺 */
+  content:'';position:absolute;left:9px;right:9px;bottom:3px;height:3px;
+  background:repeating-linear-gradient(90deg,rgba(126,231,255,.55) 0 1px,transparent 1px 6px);
+  opacity:.55;
+}
+.realm-box .r1{font-size:calc(18px * var(--k) * var(--fm));font-weight:700;line-height:1.3;color:#9ff0ff;text-shadow:0 0 12px rgba(0,191,255,.45);}
+.realm-box .r2{font-size:calc(12.5px * var(--k) * var(--fm));line-height:1.3;color:var(--muted);}
+
+/* 版本号标记：顶栏右上角，不挤压境界盒 */
+.ver-tag{
+  flex:0 0 auto;align-self:flex-start;
+  font-size:calc(13px * var(--k) * var(--fm));font-weight:600;color:var(--muted);
+  letter-spacing:.5px;
+  padding:3px 8px;border-radius:var(--r-sm);
+  border:1px solid var(--line-soft);
+  background:rgba(255,255,255,.05);
+  white-space:nowrap;line-height:1.3;
+  user-select:none;-webkit-user-select:none;
+}
+
+/* ---- 年度 / 下一事件：紧凑胶囊条 ---- */
+.hud-chips{
+  flex:0 0 100%;              /* 默认独占第二行 */
+  display:flex;align-items:center;gap:6px;
+  margin-top:2px;
+}
+.hchip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px 3px 7px;border-radius:var(--r-pill);
+  font-size:calc(13px * var(--k) * var(--fm));line-height:1.45;white-space:nowrap;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line-soft);
+  box-shadow:var(--shadow-inset);
+  max-width:100%;overflow:hidden;
+}
+.hchip .hc-ico{width:14px;height:14px;flex:0 0 auto;display:block;pointer-events:none;}
+.hchip .hc-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hchip-year{border-color:var(--gold-a25);background:var(--gold-a12);color:var(--gold);}
+.hchip-year .hc-ico{color:var(--gold);opacity:.9;}
+.hchip-year .hc-txt{font-weight:600;}
+.hchip-ev{border-color:var(--cyan-a20);background:rgba(0,191,255,.08);color:var(--cyan-soft);}
+.hchip-ev .hc-ico{color:var(--cyan-soft);opacity:.85;}
+.hchip-ev .hc-txt{font-weight:500;}
+
+/* ---- 属性行 / 进度条 ---- */
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:calc(14.5px * var(--k) * var(--fm));line-height:1.45;gap:8px;}
+.row .lab{color:var(--muted);flex:0 0 auto;}
+.row .val{color:var(--gold);font-variant-numeric:tabular-nums;text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:3px;}
+.bar{
+  height:10px;border-radius:var(--r-pill);overflow:hidden;margin-top:3px;
+  background:linear-gradient(180deg,rgba(4,10,20,.85),rgba(12,24,40,.55));
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.05);
+  transition:box-shadow var(--dur-2) var(--ease);
+}
+.bar:hover{box-shadow:inset 0 1px 3px rgba(0,0,0,.45), 0 0 10px rgba(0,191,255,.28);}
+.bar>i{
+  display:block;height:100%;border-radius:var(--r-pill);
+  transition:width .3s var(--ease-out);
+  box-shadow:0 0 8px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.bar.exp>i{background:linear-gradient(90deg,#00bfff,#9ae8ff);}
+.bar.life>i{background:linear-gradient(90deg,#b8860b,#ffd76e);}
+.bar.hp>i{background:linear-gradient(90deg,#c92a2a,#ff8787);box-shadow:0 0 8px rgba(255,135,135,.40), inset 0 1px 0 rgba(255,255,255,.35);}
+.bar.mp>i{background:linear-gradient(90deg,#1c7ed6,#74c0fc);box-shadow:0 0 8px rgba(116,192,252,.40), inset 0 1px 0 rgba(255,255,255,.35);}
+.bar.atk>i{background:linear-gradient(90deg,#e8590c,#ffc078);box-shadow:0 0 8px rgba(255,192,120,.40), inset 0 1px 0 rgba(255,255,255,.35);}
+.bar.def>i{background:linear-gradient(90deg,#2b8a3e,#8ce99a);box-shadow:0 0 8px rgba(140,233,154,.40), inset 0 1px 0 rgba(255,255,255,.35);}
+.bar.demon>i{background:linear-gradient(90deg,#5f3dc4,#b197fc);box-shadow:0 0 8px rgba(177,151,252,.45), inset 0 1px 0 rgba(255,255,255,.35);}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:8px;}
+.stat{position:relative;line-height:1.4;}
+.stat .s-lab{font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.4;}
+.stat .s-val{font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.4;color:var(--muted);float:right;font-variant-numeric:tabular-nums;}
+.stat .bar{height:6px;}
+
+/* ---- 资源栏：图标 + 数值 的胶囊标签 ---- */
+.res{
+  display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+  margin-top:8px;
+  border-top:1px dashed rgba(157,192,218,.22);padding-top:7px;
+}
+.res-item{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 9px 2px 6px;border-radius:var(--r-pill);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid var(--line-soft);
+  box-shadow:var(--shadow-inset);
+  line-height:1.6;
+}
+.res-item .ri{
+  width:14px;height:14px;flex:0 0 auto;display:block;pointer-events:none;
+  color:var(--cyan-soft);opacity:.92;
+}
+.res-item .ri.gold{color:var(--gold);}
+.res-item .ri.violet{color:var(--violet);}
+.res-item .ri.jade{color:var(--jade);}
+.res-item .ri.amber{color:var(--warn);}
+.res b{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;}
+/* v1.3 升级点资源：金色微光 + 数值滚动提示 */
+.res-upgrade{
+  background:linear-gradient(135deg,rgba(255,217,110,.16),rgba(255,233,168,.05));
+  border-color:rgba(255,217,110,.42) !important;
+}
+.res-upgrade .ri.gold{color:#ffd43b;filter:drop-shadow(0 0 4px rgba(255,212,59,.55));}
+.res-upgrade b{color:#ffe9a8;}
+.res-upgrade.pulse{animation:upPulse .6s ease-out;}
+@keyframes upPulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,212,59,.55);}
+  40%{transform:scale(1.12);box-shadow:0 0 0 7px rgba(255,212,59,0);}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,212,59,0);}
+}
+.btn-foundation{position:relative;}
+.btn-foundation .dot{
+  position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;
+  background:#ffd43b;box-shadow:0 0 6px rgba(255,212,59,.85);
+  opacity:0;transition:opacity .25s;
+}
+.btn-foundation.has-points .dot{opacity:1;animation:dotBlink 1.8s ease-in-out infinite;}
+@keyframes dotBlink{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+#hint{font-size:calc(13.5px * var(--k) * var(--fm));color:var(--muted);margin-top:6px;line-height:1.6;}
+#hint b{color:var(--cyan-soft);}
+
+/* 心魔条（仅在有值时显示） */
+#demonRow{display:none;margin-top:6px;}
+#demonRow.show{display:block;}
+
+/* ===================== 4. 岁月日志 ===================== */
+#log{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,rgba(14,28,46,.58),rgba(8,16,28,.66));
+  border:1px solid var(--line-soft);border-radius:var(--r-lg);
+  padding:10px 10px 12px;display:flex;flex-direction:column;gap:7px;
+  box-shadow:inset 0 2px 16px rgba(0,0,0,.30);
+}
+/* 日志区保底高度：flex 压缩时若只剩 padding，日志会彻底不可见。
+   96px ≈ 一条 .msg 完整高度，保证任何视口下至少能读到一条岁月记录。
+   若 #app 仍放不下，#app 已有 overflow-y:auto 兜底（内容不丢，可纵向滚动）。 */
+@media (max-height:800px){
+  #log{min-height:96px;}
+}
+@media (max-height:480px){
+  #log{min-height:72px;padding:6px 8px 8px;}
+}
+#log::-webkit-scrollbar{width:5px;}
+#log::-webkit-scrollbar-thumb{background:rgba(0,191,255,.3);border-radius:3px;}
+.msg{
+  --mc:var(--cyan-dim);            /* 语义色条 */
+  --mbg:rgba(255,255,255,.05);     /* 语义底色 */
+  max-width:95%;padding:8px 12px;border-radius:var(--r-md);font-size:calc(17px * var(--k) * var(--fm));line-height:1.72;
+  background:var(--mbg);border:1px solid rgba(255,255,255,.07);
+  border-left:3px solid var(--mc);
+  word-break:break-word;
+}
+/* 新消息淡入上滑（仅最新一条播放，避免整屏重绘闪烁） */
+.msg:last-child{animation:slideUp .32s var(--ease-out) both;}
+.msg b{color:var(--gold);font-weight:700;}
+.msg .who-tag{display:block;font-size:calc(12.5px * var(--k) * var(--fm));color:var(--dim);line-height:1.45;letter-spacing:.5px;}
+
+.msg.sys{--mc:#4d9fd0;--mbg:rgba(77,159,208,.08);}
+.msg.me{align-self:flex-end;--mc:var(--cyan-soft);--mbg:rgba(0,191,255,.14);border-color:rgba(0,191,255,.30);}
+.msg.me .who-tag{text-align:right;color:var(--cyan-soft);}
+.msg.good{--mc:#74b816;--mbg:rgba(116,184,22,.08);color:var(--ok);}
+.msg.bad{--mc:#e03131;--mbg:rgba(224,49,49,.09);color:var(--danger);}
+.msg.fight{--mc:#f08c00;--mbg:rgba(240,140,0,.09);color:var(--warn);}
+.msg.item{--mc:#f0b429;--mbg:rgba(240,180,41,.09);color:var(--gold);}
+/* 轰动仙界：金色仙气强调 */
+.msg.lore{
+  --mc:var(--lore);
+  max-width:100%;
+  color:var(--gold-soft);
+  background:linear-gradient(100deg,rgba(255,217,110,.17),rgba(151,117,250,.14) 56%,rgba(0,191,255,.08));
+  border:1px solid var(--gold-a25);border-left:3px solid var(--lore);
+  box-shadow:0 0 18px rgba(255,217,110,.20), inset 0 0 22px rgba(255,233,168,.07);
+  text-shadow:0 0 10px rgba(255,217,110,.30);
+}
+.msg.lore .who-tag{color:var(--lore);}
+.msg.card{--mc:#ffd43b;--mbg:rgba(255,212,59,.08);color:#ffe066;}
+/* 大事：门派绿，玉石质感 */
+.msg.sect{
+  --mc:var(--jade-dim);--mbg:rgba(64,192,87,.09);
+  color:var(--jade);
+  border-color:rgba(64,192,87,.22);
+}
+.msg.art{--mc:#4dabf7;--mbg:rgba(77,171,247,.08);color:var(--info);}
+.msg.death{
+  --mc:var(--danger-dim);
+  color:var(--danger);
+  border:1px solid rgba(224,49,49,.6);background:rgba(224,49,49,.13);
+  box-shadow:0 0 16px rgba(224,49,49,.18);
+}
+/* 委托台词：卷轴质感（纸色微调 + 衬线） */
+.msg.quest{
+  --mc:var(--gold);
+  max-width:100%;width:100%;
+  font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  font-size:calc(16px * var(--k) * var(--fm));line-height:1.95;color:#efe3c8;
+  background:
+    linear-gradient(180deg,rgba(76,62,38,.55),rgba(48,40,26,.45)),
+    repeating-linear-gradient(0deg,rgba(255,233,168,.045) 0 1px,transparent 1px 5px);
+  border:1px solid rgba(201,162,39,.28);
+  border-left:3px solid var(--gold);
+  border-radius:var(--r-sm);
+  padding:10px 14px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.34);
+}
+.msg.quest .who-tag{color:var(--gold);opacity:.9;font-family:inherit;}
+
+/* ===================== 5. 底部底座 ===================== */
+#actions{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;}
+#breakRow{display:none;}
+#breakRow.show{display:block;}
+.btn{
+  position:relative;
+  display:block;width:100%;padding:10px 6px;border-radius:var(--r-sm);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 46%,rgba(255,255,255,0)),
+    linear-gradient(180deg,rgba(0,191,255,.20),rgba(0,191,255,.07));
+  border:1px solid var(--line);color:var(--cyan);
+  font-size:calc(17px * var(--k) * var(--fm));font-weight:600;cursor:pointer;line-height:1.45;
+  transition:transform var(--dur-1) var(--ease),box-shadow var(--dur-2) var(--ease),
+             background var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 12px rgba(0,0,0,.30);
+}
+.btn:hover{
+  transform:translateY(-1px);
+  border-color:var(--line-strong);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 8px 22px rgba(0,0,0,.42), 0 0 16px rgba(0,191,255,.20);
+}
+.btn:active{transform:translateY(0) scale(.97);}
+.btn:disabled{opacity:.32;cursor:not-allowed;box-shadow:none;transform:none;}
+.btn small{display:block;font-size:calc(13px * var(--k) * var(--fm));font-weight:400;opacity:.72;line-height:1.25;}
+.btn.gold{
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 46%),
+             linear-gradient(180deg,rgba(255,169,77,.20),rgba(255,169,77,.07));
+  border-color:rgba(255,169,77,.5);color:var(--warn);
+}
+/* 次级按钮（洞府 / 存档） */
+.btn.ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+  border-color:var(--line-soft);color:var(--muted);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.btn.ghost:hover{color:var(--cyan-soft);border-color:var(--line);box-shadow:0 6px 18px rgba(0,0,0,.34);}
+.btn.hero{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 48%),
+    linear-gradient(100deg,rgba(0,191,255,.38),rgba(126,231,255,.20) 58%,rgba(255,233,168,.20));
+  border-color:var(--cyan-soft);color:#eafaff;
+  text-shadow:0 0 14px rgba(126,231,255,.45);
+  animation:breathe 1.8s var(--ease-in-out) infinite;
+}
+@keyframes breathe{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 0 rgba(0,191,255,.26),0 3px 12px rgba(0,0,0,.30);}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 0 18px 3px rgba(0,191,255,.40),0 6px 20px rgba(0,0,0,.42);}
+}
+
+/* ---------- 底座导航：图标化（图标在上 / 文字在下，竖排） ----------
+   图标全部为手写内联 SVG（viewBox 0 0 24 24），用 currentColor 跟随主题色；
+   不引任何字体图标库、不用 emoji（emoji 在部分设备会掉成彩色方块）。 */
+.btn.ico{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:7px 3px;line-height:1.25;
+}
+.btn.ico .ico{
+  display:block;width:24px;height:24px;flex:0 0 auto;
+  color:currentColor;pointer-events:none;
+  transition:transform var(--dur-2) var(--ease-bounce),filter var(--dur-2) var(--ease);
+}
+.btn.ico:hover .ico{transform:scale(1.08);filter:drop-shadow(0 0 6px currentColor);}
+.btn.ico .lb{
+  display:block;font-size:calc(17px * var(--k) * var(--fm));font-weight:600;line-height:1.2;
+  white-space:nowrap;letter-spacing:1px;
+}
+/* 突破按钮文案较长（带成功率），允许折行，避免小屏溢出 */
+#breakBtn .lb{white-space:normal;overflow-wrap:anywhere;letter-spacing:.5px;}
+/* 底座网格：grid4 = 8 个主功能（窄屏 2 行 × 4 列，宽屏 1 行 × 8 列）
+   grid3 = 洞府 / 存档 / 年鉴 / 悬浮按钮槽位（4 列，末列即 #fabSlot）
+   ⚠ grid3 必须留 4 列：槽位是第 4 个子项，若只给 3 列它会换行独占一行，
+     白占 64px 高度，把日志区挤没。 */
+.grid3{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:stretch;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+@media(min-width:520px){
+  .grid4{grid-template-columns:repeat(8,1fr);}
+  #app{padding-top:12px;}
+}
+
+/* ---------- 右下角悬浮常驻「闭关」按钮 ----------
+   闭关是高频开关，单独提到右下角悬浮位。
+   底座末行右侧预留 #fabSlot 空槽，悬浮按钮由 JS 对齐到该槽位：
+     · 永远贴着底座右下角，且完全落在空槽内（不遮挡任何底座导航按钮）
+     · 永远在应用列内（不跑到屏幕边角，不与窄列错位）
+     · position:fixed → 页面滚动时仍常驻可见 */
+.fab-slot{position:relative;min-height:64px;}
+#cultBtn{
+  position:fixed;z-index:30;
+  width:62px;height:62px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:0;border-radius:18px;
+  background:linear-gradient(160deg,rgba(0,191,255,.32),rgba(16,34,54,.94));
+  border:1px solid var(--cyan);color:var(--cyan-soft);
+  box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 0 4px rgba(13,22,38,.55),inset 0 1px 0 rgba(255,255,255,.16);
+  cursor:pointer;
+  transition:transform .1s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#cultBtn .ico{width:26px;height:26px;display:block;pointer-events:none;}
+#cultBtn .lb{font-size:calc(13px * var(--k) * var(--fm));font-weight:700;line-height:1.1;letter-spacing:1px;white-space:nowrap;}
+#cultBtn:active{transform:scale(.93);}
+#cultBtn:disabled{opacity:.32;cursor:not-allowed;}
+/* 闭关进行中：金色高亮 + 呼吸发光，与闲置态一眼可辨 */
+#cultBtn.on{
+  background:linear-gradient(160deg,rgba(255,233,168,.34),rgba(96,68,16,.94));
+  border-color:var(--gold);color:#fff4d2;
+  animation:fabBreath 1.9s ease-in-out infinite;
+}
+@keyframes fabBreath{
+  0%,100%{box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 8px 1px rgba(255,217,110,.26);}
+  50%{box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 20px 5px rgba(255,217,110,.5);}
+}
+
+/* ===================== 6. 底部弹层 ===================== */
+#sheetWrap{position:fixed;inset:0;display:none;z-index:40;}
+#sheetWrap.show{display:block;}
+#sheetBg{position:absolute;inset:0;background:rgba(3,9,16,.70);backdrop-filter:var(--blur-sheet);}
+#sheet{
+  position:absolute;left:0;right:0;bottom:0;max-width:580px;margin:0 auto;
+  max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#24405f 0%,#172740 46%,#101a2a 100%);
+  border:1px solid var(--line);border-bottom:none;border-radius:var(--r-xl) var(--r-xl) 0 0;
+  box-shadow:0 -12px 40px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.10);
+  animation:slideUp .3s var(--ease-out);
+}
+/* 抽屉顶部高光线 */
+#sheet::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:3;
+  background:linear-gradient(90deg,transparent,var(--cyan) 30%,var(--gold-soft) 70%,transparent);
+  opacity:.7;
+}
+.sheet-head{
+  position:relative;z-index:2;
+  display:flex;align-items:center;gap:9px;
+  padding:11px 14px;border-bottom:1px solid var(--divider);flex:0 0 auto;
+  background:linear-gradient(180deg,rgba(0,191,255,.10),rgba(0,191,255,0));
+}
+/* 标题栏下方的内容渐隐遮罩 */
+.sheet-head::after{
+  content:'';position:absolute;left:0;right:0;top:100%;height:16px;z-index:3;
+  background:linear-gradient(180deg,rgba(22,38,60,.92),rgba(22,38,60,0));
+  pointer-events:none;
+}
+.sheet-ico{
+  width:26px;height:26px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--r-sm);
+  background:var(--cyan-a12);border:1px solid var(--line-soft);color:var(--cyan-soft);
+}
+.sheet-ico svg{width:16px;height:16px;display:block;pointer-events:none;}
+.sheet-head h2{
+  flex:1 1 auto;min-width:0;margin:0;font-size:calc(21px * var(--k) * var(--fm));color:var(--cyan-soft);letter-spacing:2px;
+  text-shadow:0 0 14px rgba(0,191,255,.30);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sheet-head .x{
+  background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--cyan);
+  border-radius:var(--r-sm);width:36px;height:36px;font-size:calc(19px * var(--k) * var(--fm));line-height:1;cursor:pointer;flex:0 0 auto;
+  transition:background var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease);
+}
+.sheet-head .x:hover{background:var(--cyan-a20);border-color:var(--line);}
+.sheet-body{
+  position:relative;z-index:1;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 14px calc(18px + env(safe-area-inset-bottom));
+}
+.sheet-body::-webkit-scrollbar{width:5px;}
+.sheet-body::-webkit-scrollbar-thumb{background:rgba(0,191,255,.3);border-radius:3px;}
+
+.sec-title{
+  font-size:calc(18px * var(--k) * var(--fm));color:#8fe9ff;margin:16px 0 8px;padding-bottom:5px;
+  border-bottom:1px dashed rgba(0,191,255,.24);display:flex;align-items:center;gap:7px;
+  text-shadow:0 0 12px rgba(0,191,255,.24);
+}
+.sec-title:first-child{margin-top:2px;}
+.sec-title .st-extra{margin-left:auto;font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);font-weight:400;}
+
+.card{
+  background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--r-md);
+  padding:10px 12px;margin-bottom:9px;
+  box-shadow:var(--shadow-inset);
+}
+.card.hl{border-color:var(--line);box-shadow:0 0 0 1px rgba(0,191,255,.06) inset, var(--shadow-soft);}
+.card .t{font-size:calc(17.5px * var(--k) * var(--fm));font-weight:700;color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.card .t > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.card .d{font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);line-height:1.62;margin-top:2px;}
+.card .m{font-size:calc(15px * var(--k) * var(--fm));color:var(--cyan-soft);margin-top:4px;line-height:1.6;}
+.card .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;}
+.mini{
+  flex:1;min-width:88px;padding:8px 6px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(0,191,255,.18),rgba(0,191,255,.08));
+  color:var(--cyan);font-size:calc(15.5px * var(--k) * var(--fm));cursor:pointer;font-weight:600;
+  transition:transform var(--dur-1) var(--ease),background var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.mini:hover{background:linear-gradient(180deg,rgba(0,191,255,.26),rgba(0,191,255,.12));box-shadow:0 4px 14px rgba(0,0,0,.32);}
+.mini:active{transform:scale(.97);background:rgba(0,191,255,.30);}
+.mini:disabled{opacity:.34;cursor:not-allowed;}
+.mini.buy{background:linear-gradient(180deg,rgba(255,233,168,.16),rgba(255,233,168,.07));border-color:var(--gold-a45);color:var(--gold);}
+.mini.warn{background:linear-gradient(180deg,rgba(255,107,107,.16),rgba(255,107,107,.07));border-color:rgba(255,107,107,.45);color:var(--danger);}
+.mini.ghost{background:rgba(255,255,255,.04);}
+.tag{
+  display:inline-block;font-size:calc(12.5px * var(--k) * var(--fm));padding:1px 7px;border-radius:var(--r-xs);
+  border:1px solid currentColor;margin-left:6px;vertical-align:middle;white-space:nowrap;
+}
+.empty{text-align:center;color:var(--dim);font-size:calc(15px * var(--k) * var(--fm));padding:18px 0;}
+.note{
+  font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);line-height:1.68;background:rgba(0,191,255,.07);
+  border-left:3px solid var(--cyan-dim);padding:9px 11px;border-radius:var(--r-sm);margin-bottom:11px;
+}
+.row2{display:flex;justify-content:space-between;font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);gap:10px;}
+.row2 span:last-child{color:var(--gold);text-align:right;}
+.counter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.counter{
+  background:rgba(0,191,255,.07);border:1px solid rgba(0,191,255,.18);border-radius:var(--r-md);
+  padding:8px 5px;text-align:center;
+}
+.counter .cl{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);line-height:1.4;}
+.counter .cv{font-size:calc(19px * var(--k) * var(--fm));color:var(--gold);font-weight:700;line-height:1.3;
+  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;}
+
+/* 段控 */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  flex:0 0 auto;padding:7px 13px;border-radius:var(--r-pill);font-size:calc(15px * var(--k) * var(--fm));cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(157,192,218,.2);color:var(--muted);white-space:nowrap;
+  transition:background var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease);
+  /* v1.9.1 审计修复 #5：段控改为 <button> 后需重置浏览器默认按钮样式 */
+  font-family:inherit;line-height:inherit;text-align:center;
+}
+.tab.on{background:var(--cyan-a20);border-color:var(--cyan);color:var(--cyan-soft);font-weight:600;}
+
+/* ===================== 宗门任务卡 ===================== */
+.qcard{border-left:3px solid transparent;}
+.qcard.open{border-left-color:var(--gold);}
+.qcard .q-npc{
+  display:flex;align-items:center;gap:6px;margin-top:5px;
+  font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);line-height:1.5;
+}
+.qcard .q-npc .q-avatar{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+  background:rgba(255,233,168,.14);border:1px solid rgba(255,233,168,.42);
+  color:var(--gold);font-size:calc(12.5px * var(--k) * var(--fm));line-height:20px;text-align:center;font-weight:600;
+}
+.qcard .q-npc .q-who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.qcard .q-npc .q-who b{color:var(--gold);font-weight:600;}
+/* 详情展开区：默认隐藏，点击后原地展开，不跳走 */
+.q-detail{
+  display:none;margin-top:9px;padding:10px 12px;
+  background:rgba(9,20,34,.55);border:1px solid var(--line-soft);border-radius:var(--r-sm);
+}
+.qcard.open .q-detail{display:block;animation:fadeIn .22s var(--ease) both;}
+.q-text{
+  font-size:calc(17px * var(--k) * var(--fm));line-height:1.85;color:var(--text);
+  word-break:break-word;overflow-wrap:anywhere;white-space:normal;
+  max-height:min(46vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-right:2px;
+}
+.q-text::-webkit-scrollbar{width:4px;}
+.q-text::-webkit-scrollbar-thumb{background:rgba(0,191,255,.28);border-radius:2px;}
+.q-text p{margin:0 0 .72em;}
+.q-text p:last-child{margin-bottom:0;}
+.q-text .q-speaker{color:var(--gold);font-weight:600;}
+.q-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;}
+.q-chip{
+  font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.4;padding:2px 8px;border-radius:var(--r-xs);
+  background:rgba(0,191,255,.09);border:1px solid var(--line-soft);color:var(--muted);
+}
+.q-chip b{color:var(--gold);font-weight:600;}
+.q-chip.dim{opacity:.72;}
+.q-count{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);margin:2px 0 9px;line-height:1.55;}
+.q-count b{color:var(--gold);}
+.q-detail-btn{flex:0 0 auto;min-width:0;padding:8px 14px;font-size:calc(15px * var(--k) * var(--fm));}
+.q-card-actions{display:flex;gap:7px;margin-top:9px;}
+.q-card-actions .mini{flex:1 1 auto;}
+.q-card-actions .q-detail-btn{flex:0 0 auto;}
+
+/* 列表项（宗门/功法/秘境通用） */
+.list-item{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r-md);
+  background:var(--panel);border:1px solid var(--line-soft);margin-bottom:8px;
+  box-shadow:var(--shadow-inset);
+}
+.list-item .li-ico{font-size:calc(22px * var(--k) * var(--fm));flex:0 0 auto;width:28px;text-align:center;}
+.list-item .li-main{flex:1;min-width:0;}
+.list-item .li-t{font-size:calc(16px * var(--k) * var(--fm));font-weight:600;color:var(--gold);line-height:1.45;}
+.list-item .li-d{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);line-height:1.55;}
+.list-item .li-act{flex:0 0 auto;}
+
+/* 职阶阶梯 */
+.rank-track{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.rank-step{
+  display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r-sm);
+  background:rgba(255,255,255,.035);border:1px solid transparent;opacity:.5;
+}
+.rank-step.done{opacity:1;background:rgba(0,191,255,.07);}
+.rank-step.cur{
+  opacity:1;border-color:var(--cyan);background:rgba(0,191,255,.13);
+  box-shadow:0 0 12px rgba(0,191,255,.14);
+}
+.rank-step .rs-n{font-size:calc(15.5px * var(--k) * var(--fm));font-weight:700;min-width:72px;}
+.rank-step .rs-d{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);flex:1;min-width:0;}
+.rank-step .rs-c{font-size:calc(13px * var(--k) * var(--fm));color:var(--dim);font-variant-numeric:tabular-nums;}
+
+/* 抽卡 */
+#drawStage{position:relative;min-height:190px;display:flex;flex-wrap:wrap;gap:9px;
+  align-content:flex-start;justify-content:center;padding:4px 0 10px;}
+.draw-card{
+  width:104px;border-radius:var(--r-md);padding:11px 8px;text-align:center;
+  background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(0,0,0,.20));
+  border:1px solid rgba(255,255,255,.12);
+  animation:flip .45s var(--ease-bounce) backwards;
+}
+@keyframes flip{from{opacity:0;transform:rotateY(80deg) translateY(10px);}to{opacity:1;transform:none;}}
+.draw-card .dc-ico{font-size:calc(32px * var(--k) * var(--fm));line-height:1.25;}
+.draw-card .dc-name{font-size:calc(14.5px * var(--k) * var(--fm));font-weight:700;margin-top:4px;line-height:1.35;}
+.draw-card .dc-rar{font-size:calc(12px * var(--k) * var(--fm));margin-top:3px;}
+.draw-card .dc-eff{font-size:calc(12.5px * var(--k) * var(--fm));color:var(--muted);line-height:1.45;margin-top:4px;}
+.draw-card.r1{border-color:rgba(176,183,195,.45);}
+.draw-card.r2{border-color:#69db7c;box-shadow:0 0 12px rgba(105,219,124,.24);}
+.draw-card.r3{border-color:#4dabf7;box-shadow:0 0 14px rgba(77,171,247,.28);}
+.draw-card.r4{border-color:#b197fc;box-shadow:0 0 18px rgba(177,151,252,.34);}
+.draw-card.r5{border-color:#ffd43b;box-shadow:0 0 24px rgba(255,212,59,.46);
+  background:linear-gradient(170deg,rgba(255,212,59,.14),rgba(0,0,0,.2));}
+
+/* 图鉴网格 */
+.zone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+.mon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px;}
+.mon-cell{border-radius:var(--r-sm);padding:8px 9px;background:var(--panel);
+  border:1px solid var(--line-soft);font-size:calc(14px * var(--k) * var(--fm));line-height:1.55;}
+.mon-cell .mc-n{font-size:calc(15px * var(--k) * var(--fm));font-weight:600;color:var(--text);display:flex;align-items:center;gap:5px;}
+.mon-cell .mc-s{font-size:calc(12.5px * var(--k) * var(--fm));color:var(--dim);}
+.mon-cell .mc-sk{font-size:calc(12.5px * var(--k) * var(--fm));color:var(--cyan-soft);margin-top:2px;}
+.mon-cell.locked{opacity:.42;}
+
+/* ---------- 年度事件年鉴 ---------- */
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.ev-cell{border-radius:var(--r-sm);padding:9px 10px;background:var(--panel);
+  border:1px solid var(--line-soft);font-size:calc(14px * var(--k) * var(--fm));line-height:1.6;}
+.ev-cell .mc-n{font-size:calc(15px * var(--k) * var(--fm));font-weight:600;color:var(--text);display:flex;align-items:center;gap:5px;}
+.ev-cell .mc-s{font-size:calc(12.5px * var(--k) * var(--fm));color:var(--dim);}
+.ev-cell .ev-body{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);line-height:1.62;margin-top:5px;}
+.ev-cell.locked{opacity:.45;}
+.ev-log{display:flex;flex-direction:column;gap:8px;}
+.ev-item{border-radius:var(--r-sm);padding:9px 11px;background:var(--panel);
+  border:1px solid var(--line-soft);border-left:3px solid var(--cyan-soft);}
+.ev-item .ev-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.ev-item .ev-y{font-size:calc(13px * var(--k) * var(--fm));color:var(--dim);font-variant-numeric:tabular-nums;}
+.ev-item .ev-tier{font-size:calc(12px * var(--k) * var(--fm));padding:1px 6px;border-radius:99px;
+  background:rgba(0,191,255,.14);color:var(--cyan-soft);border:1px solid var(--line-soft);}
+.ev-item .ev-name{font-size:calc(15px * var(--k) * var(--fm));font-weight:600;color:var(--text);}
+.ev-item .ev-eff{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);margin-top:4px;line-height:1.6;}
+/* 层级配色：岁月（青）/ 大事（金）/ 仙变（紫金） */
+.ev-item.ev2{border-left-color:var(--gold);}
+.ev-item.ev2 .ev-tier{background:rgba(255,169,77,.16);color:var(--gold);border-color:rgba(255,169,77,.34);}
+.ev-item.ev3{border-left-color:#b197fc;
+  background:linear-gradient(100deg,rgba(151,117,250,.16),rgba(28,52,80,.72));}
+.ev-item.ev3 .ev-tier{background:rgba(151,117,250,.2);color:#d0bfff;border-color:rgba(151,117,250,.42);}
+.ev-item.ev3 .ev-name{color:#e9e0ff;}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
+
+/* ================================================================
+   v1.2 新增：抉择弹窗 / 天象·特质·因缘芯片 / 年鉴三新页
+   ================================================================ */
+
+/* ---- HUD 芯片：天象 / 印记 / 因缘 ---- */
+.hchip-wx{border-color:rgba(151,117,250,.42);background:rgba(151,117,250,.14);color:#d6c8ff;}
+.hchip-wx .hc-ico{color:#c9b6ff;opacity:.92;}
+.hchip-trait{border-color:var(--gold-a45);background:var(--gold-a12);color:var(--gold);}
+.hchip-trait .hc-ico{color:var(--gold);opacity:.9;}
+.hchip-chain{border-color:rgba(255,169,77,.42);background:rgba(255,169,77,.13);color:#ffd8a8;}
+.hchip-chain .hc-ico{color:#ffbe7d;opacity:.9;}
+
+/* ---- 抉择模态框 ---- */
+.choice-overlay{
+  z-index:70;
+  background:radial-gradient(700px 460px at 50% 30%,rgba(151,117,250,.14),transparent 64%),
+             rgba(3,9,16,.92);
+  animation:chFade .22s var(--ease-out) both;
+}
+@keyframes chFade{from{opacity:0;}to{opacity:1;}}
+.choice-box{
+  max-width:480px;text-align:left;padding:20px 18px 18px;
+  animation:chRise .3s var(--ease-out) both;
+  border-color:rgba(151,117,250,.42);
+  position:relative;
+  background:
+    radial-gradient(460px 160px at 50% -10%,rgba(151,117,250,.20),transparent 72%),
+    linear-gradient(165deg,#2a3f60,#131f33);
+}
+/* v1.9.1 审计修复 #2：抉择弹窗的「暂不抉择」关闭按钮。
+   此前弹窗没有任何关闭路径 —— ESC 无效、遮罩不可点、无关闭按钮，
+   玩家遇到异常文案时只能刷新页面、丢失全部进度。 */
+.choice-box .ch-close{
+  position:absolute;top:10px;right:10px;
+  width:calc(30px * var(--k,1));height:calc(30px * var(--k,1));
+  border-radius:50%;border:1px solid var(--line-soft);
+  background:rgba(255,255,255,.05);color:var(--muted);
+  font-size:calc(16px * var(--k,1));line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .16s var(--ease-out);
+}
+.choice-box .ch-close:hover{
+  background:rgba(255,120,120,.16);border-color:rgba(255,140,140,.55);color:#ffb4b4;
+  transform:rotate(90deg);
+}
+/* 遮罩可点：点击弹窗外的空白处 = 暂不抉择 */
+.choice-overlay{cursor:default;}
+.choice-overlay .choice-box{cursor:auto;}
+@keyframes chRise{from{transform:translateY(18px) scale(.97);opacity:0;}to{transform:none;opacity:1;}}
+.choice-box .ch-tier{
+  display:inline-block;padding:3px 11px;border-radius:var(--r-pill);
+  font-size:calc(13px * var(--k) * var(--fm));letter-spacing:1px;margin-bottom:8px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line-soft);color:var(--muted);
+}
+.choice-box .ch-tier.t2{background:rgba(255,169,77,.16);border-color:rgba(255,169,77,.40);color:var(--gold);}
+.choice-box .ch-tier.t3{background:rgba(151,117,250,.22);border-color:rgba(151,117,250,.48);color:#d6c8ff;}
+.choice-box .ch-name{
+  margin:0 0 10px;font-size:calc(26px * var(--k) * var(--fm));line-height:1.35;color:var(--cyan-soft);letter-spacing:2px;
+  text-shadow:0 0 16px rgba(0,191,255,.36);
+}
+.choice-box .ch-body{
+  font-size:calc(15.5px * var(--k) * var(--fm));line-height:1.85;color:var(--text-2);
+  padding:11px 13px;border-radius:var(--r-md);
+  background:rgba(0,0,0,.22);border:1px solid var(--line-soft);
+  max-height:34vh;overflow-y:auto;
+}
+.choice-box .ch-opts{display:flex;flex-direction:column;gap:9px;margin-top:13px;}
+.ch-opt{
+  display:flex;flex-direction:column;gap:4px;
+  width:100%;text-align:left;cursor:pointer;
+  padding:11px 13px;border-radius:var(--r-md);
+  background:linear-gradient(180deg,rgba(0,191,255,.14),rgba(0,191,255,.05));
+  border:1px solid var(--line);color:var(--text);
+  transition:transform .12s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.ch-opt:hover{
+  background:linear-gradient(180deg,rgba(0,191,255,.26),rgba(0,191,255,.10));
+  border-color:var(--cyan);box-shadow:0 4px 16px rgba(0,0,0,.32),0 0 0 3px rgba(0,191,255,.10);
+}
+.ch-opt:active{transform:scale(.985);}
+.ch-opt .ch-opt-t{font-size:calc(16.5px * var(--k) * var(--fm));font-weight:600;line-height:1.45;color:var(--cyan-soft);}
+.ch-opt .ch-opt-r{font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.55;color:var(--warn);opacity:.92;}
+.choice-box .ch-foot{
+  margin-top:12px;text-align:center;font-size:calc(13px * var(--k) * var(--fm));color:var(--dim);letter-spacing:1px;
+}
+/* 横屏矮视口：弹窗必须收进可视区，否则底部选项点不到 */
+@media (max-height:520px){
+  .choice-overlay{padding:10px;align-items:center;}
+  .choice-box{padding:13px 14px 12px;max-width:560px;}
+  .choice-box .ch-name{font-size:calc(21px * var(--k) * var(--fm));margin:0 0 7px;}
+  .choice-box .ch-body{font-size:calc(14px * var(--k) * var(--fm));line-height:1.65;padding:8px 11px;max-height:24vh;}
+  .choice-box .ch-opts{gap:7px;margin-top:9px;}
+  .ch-opt{padding:8px 11px;}
+  .ch-opt .ch-opt-t{font-size:calc(15px * var(--k) * var(--fm));}
+  .ch-opt .ch-opt-r{font-size:calc(12.5px * var(--k) * var(--fm));}
+  .choice-box .ch-foot{margin-top:8px;font-size:calc(12px * var(--k) * var(--fm));}
+}
+@media (max-height:400px){
+  .choice-box .ch-body{max-height:18vh;font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.55;}
+  .choice-box .ch-tier{margin-bottom:5px;padding:2px 9px;font-size:calc(12px * var(--k) * var(--fm));}
+  .choice-box .ch-foot{display:none;}
+}
+
+/* ---- 年鉴：印记页 ---- */
+.trait-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+.trait-cell{border-radius:var(--r-sm);padding:9px 11px;background:var(--panel);
+  border:1px solid var(--line-soft);border-left-width:3px;}
+.trait-cell.pos{border-left-color:var(--gold);}
+.trait-cell.neg{border-left-color:var(--danger-dim);}
+.trait-cell .tc-n{font-size:calc(15px * var(--k) * var(--fm));font-weight:600;color:var(--text);line-height:1.4;}
+.trait-cell.pos .tc-n{color:var(--gold);}
+.trait-cell.neg .tc-n{color:var(--danger);}
+.trait-cell .tc-d{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);line-height:1.55;margin-top:3px;}
+
+/* ---- 年鉴：天象页 ---- */
+.wx-now{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:var(--r-md);
+  background:linear-gradient(120deg,rgba(151,117,250,.16),rgba(28,52,80,.72));
+  border:1px solid rgba(151,117,250,.32);}
+.wx-now .wx-ico{flex:0 0 auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:rgba(0,0,0,.28);border:1px solid rgba(151,117,250,.42);color:#c9b6ff;}
+.wx-now .wx-ico svg{width:24px;height:24px;display:block;}
+.wx-now .wx-main{min-width:0;}
+.wx-now .wx-n{font-size:calc(19px * var(--k) * var(--fm));font-weight:700;color:#d6c8ff;line-height:1.35;}
+.wx-now .wx-d{font-size:calc(13.5px * var(--k) * var(--fm));color:var(--muted);line-height:1.6;margin-top:3px;}
+.wx-list{display:flex;flex-direction:column;gap:6px;}
+.wx-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:7px 11px;border-radius:var(--r-sm);background:var(--panel);border:1px solid var(--line-soft);}
+.wx-row .wx-l{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);}
+.wx-row .wx-v{font-size:calc(15px * var(--k) * var(--fm));font-weight:600;}
+.wx-row .wx-v.up{color:var(--ok);}
+.wx-row .wx-v.down{color:var(--danger);}
+
+/* ---- 年鉴：因缘页 ---- */
+.chain-cell{border-radius:var(--r-md);padding:11px 13px;margin-bottom:9px;
+  background:var(--panel);border:1px solid var(--line-soft);border-left:3px solid var(--cyan);}
+.chain-cell .ch2-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.chain-cell .ch2-n{font-size:calc(16px * var(--k) * var(--fm));font-weight:600;color:var(--text);}
+.chain-cell .ch2-p{font-size:calc(12.5px * var(--k) * var(--fm));color:var(--gold);flex:0 0 auto;}
+.ch2-bar{height:6px;border-radius:99px;background:rgba(0,0,0,.30);overflow:hidden;margin:8px 0 8px;}
+.ch2-bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:var(--glow-cyan);}
+.ch2-step{font-size:calc(13px * var(--k) * var(--fm));color:var(--dim);line-height:1.7;}
+.ch2-step.done{color:var(--text-2);}
+.mini-card{border-radius:var(--r-md);padding:9px 7px;text-align:center;
+  background:var(--panel);border:1px solid var(--line-soft);font-size:calc(13.5px * var(--k) * var(--fm));}
+.mini-card .mc-ico{font-size:calc(24px * var(--k) * var(--fm));}
+.mini-card .mc-n{font-size:calc(13.5px * var(--k) * var(--fm));color:var(--text);line-height:1.4;margin-top:3px;}
+.mini-card .mc-c{font-size:calc(12px * var(--k) * var(--fm));color:var(--gold);}
+
+/* ===================== 7. 提示气泡 Toast ===================== */
+#toastWrap{position:fixed;left:0;right:0;top:14px;z-index:80;display:flex;flex-direction:column;
+  align-items:center;gap:7px;pointer-events:none;}
+.toast{
+  max-width:88%;padding:9px 16px;border-radius:var(--r-pill);font-size:calc(15px * var(--k) * var(--fm));font-weight:600;
+  background:rgba(20,42,66,.95);border:1px solid var(--line);color:var(--cyan-soft);
+  box-shadow:var(--shadow-md);animation:slideUp .3s var(--ease-out) both;
+  position:relative;overflow:hidden;
+}
+/* 一道掠过的微光 */
+.toast::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);
+  background-size:260% 100%;
+  animation:shimmer .6s var(--ease-out) both;
+}
+.toast.good{border-color:rgba(105,219,124,.5);color:var(--ok);}
+.toast.bad{border-color:rgba(224,49,49,.5);color:var(--danger);}
+.toast.sect{border-color:rgba(240,180,41,.5);color:var(--gold);}
+.toast.achv{border-color:#ffd43b;color:#ffe066;}
+
+/* ===================== 8. 覆盖层 ===================== */
+.overlay{
+  position:fixed;inset:0;z-index:60;display:none;
+  align-items:center;justify-content:center;padding:22px;
+  background:radial-gradient(700px 420px at 50% 34%,rgba(0,191,255,.10),transparent 62%),
+             rgba(3,9,16,.90);
+  backdrop-filter:var(--blur-overlay);
+}
+.overlay.show{display:flex;}
+.box{
+  position:relative;overflow:hidden;
+  width:100%;max-width:410px;
+  background:
+    radial-gradient(420px 140px at 50% -8%,rgba(0,191,255,.18),transparent 70%),
+    linear-gradient(165deg,#25405f,#101b2c);
+  border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 19px;
+  box-shadow:var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.10);
+  text-align:center;
+}
+/* 封面上缘高光 */
+.box::before{
+  content:'';position:absolute;left:12%;right:12%;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan-soft),transparent);
+  opacity:.8;
+}
+.box h1{
+  margin:0 0 6px;font-size:calc(44px * var(--k) * var(--fm));line-height:1.25;color:var(--cyan-soft);letter-spacing:5px;
+  text-shadow:0 0 18px rgba(0,191,255,.55),0 0 46px rgba(0,191,255,.28);
+  animation:glow .6s var(--ease-out) both;
+}
+.box p{color:var(--muted);font-size:calc(16px * var(--k) * var(--fm));line-height:1.8;margin:8px 0;}
+#nameInput{
+  width:100%;padding:11px 12px;border-radius:var(--r-sm);text-align:center;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--cyan-soft);
+  font-size:calc(19px * var(--k) * var(--fm));letter-spacing:2px;margin:10px 0;
+  transition:border-color var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease);
+}
+#nameInput:focus{outline:none;border-color:var(--cyan-soft);box-shadow:0 0 0 3px rgba(0,191,255,.14);}
+
+/* 灵根预览：发光灵珠 */
+.root-orb{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:12px 0 4px;padding:10px 16px;
+  border-radius:var(--r-pill);
+  background:radial-gradient(120% 140% at 50% 0%,rgba(255,233,168,.16),rgba(0,191,255,.08) 58%,rgba(0,0,0,0) 100%);
+  border:1px solid var(--gold-a25);
+  box-shadow:inset 0 0 26px rgba(255,233,168,.10), 0 0 22px rgba(0,191,255,.10);
+}
+.orb-core{
+  width:34px;height:34px;flex:0 0 auto;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fffdf2 0%,#ffe9a8 34%,#e0b64e 68%,#8a6414 100%);
+  box-shadow:0 0 20px rgba(255,217,110,.75), inset -4px -5px 12px rgba(90,60,0,.55), inset 3px 3px 8px rgba(255,255,255,.55);
+  animation:float 3s var(--ease-in-out) infinite;
+}
+.root-big{font-size:calc(21px * var(--k) * var(--fm));color:var(--gold);font-weight:700;letter-spacing:2px;line-height:1.6;
+  text-shadow:0 0 14px rgba(255,217,110,.45);}
+/* 开始界面的版本号 */
+.start-ver{
+  margin-top:14px;text-align:center;
+  font-size:calc(13.5px * var(--k) * var(--fm));color:var(--muted);letter-spacing:1px;
+  user-select:none;-webkit-user-select:none;
+}
+.divider{
+  height:1px;margin:15px 0;
+  background:linear-gradient(90deg,transparent,var(--line-strong),var(--gold-a45),transparent);
+  opacity:.85;
+}
+.kv{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:calc(16px * var(--k) * var(--fm));padding:7px 0;
+  border-bottom:1px dashed rgba(157,192,218,.16);gap:12px;
+}
+.kv span:last-child{color:var(--gold);text-align:right;font-weight:600;}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;}
+@media (max-width:560px){ .kv-grid{grid-template-columns:1fr;} }
+
+/* 结束页统计网格 */
+.end-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.end-cell{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid var(--line-soft);border-radius:var(--r-md);padding:9px 7px;text-align:center;
+  box-shadow:var(--shadow-inset);
+}
+.end-cell .ec-l{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);line-height:1.4;}
+.end-cell .ec-v{font-size:calc(19px * var(--k) * var(--fm));color:var(--gold);font-weight:700;line-height:1.35;
+  font-variant-numeric:tabular-nums;}
+
+/* ===================== 9. 动效关键帧 ===================== */
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@keyframes glow{
+  0%{filter:drop-shadow(0 0 0 rgba(0,191,255,0));}
+  100%{filter:drop-shadow(0 0 14px rgba(0,191,255,.55));}
+}
+@keyframes pulseSoft{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.045);}
+  100%{transform:scale(1);}
+}
+@keyframes shimmer{
+  0%{background-position:160% 0;opacity:0;}
+  30%{opacity:1;}
+  100%{background-position:-60% 0;opacity:0;}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+
+/* 通用滚动条 */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:rgba(0,191,255,.28);border-radius:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ===================== 10. 矮屏 / 小屏自适应 =====================
+   320×568 与横屏下，HUD 固定高度会把日志区挤没、底部按钮推出视口。
+   做法：压缩 HUD 内边距与字号（保持可读下限），并在必要时允许 #app 纵向滚动。 */
+
+/* 视口高度不足 700px（小屏手机 / 横屏）：压缩 HUD */
+@media (max-height:700px){
+  #app{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;}
+  #hud{padding:8px 10px 9px;}
+  .avatar{width:36px;height:36px;flex:0 0 36px;font-size:calc(20px * var(--k) * var(--fm));}
+  .who .name{font-size:calc(17px * var(--k) * var(--fm));}
+  .who .sub{font-size:calc(13px * var(--k) * var(--fm));line-height:1.4;}
+  .realm-box{padding:4px 9px 6px;}
+  .realm-box .r1{font-size:calc(16px * var(--k) * var(--fm));}
+  .realm-box .r2{font-size:calc(11.5px * var(--k) * var(--fm));}
+  .hud-chips{gap:5px;margin-top:1px;}
+  .hchip{font-size:calc(12.5px * var(--k) * var(--fm));padding:2px 9px 2px 6px;gap:4px;}
+  .hchip .hc-ico{width:13px;height:13px;}
+  .row{margin-top:4px;font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.5;}
+  .dual{gap:3px 12px;margin-top:2px;}
+  .bar{height:8px;margin-top:2px;}
+  .stat-grid{gap:2px 12px;margin-top:5px;}
+  .stat .s-lab,.stat .s-val{font-size:calc(12.5px * var(--k) * var(--fm));}
+  .stat .bar{height:5px;}
+  .res{font-size:calc(12.5px * var(--k) * var(--fm));margin-top:5px;padding-top:5px;gap:5px;}
+  .res-item{padding:1px 8px 1px 5px;gap:4px;}
+  .res-item .ri{width:13px;height:13px;}
+  #hint{font-size:calc(12.5px * var(--k) * var(--fm));margin-top:4px;line-height:1.45;}
+  #demonRow{margin-top:4px;}
+  .btn{padding:8px 5px;font-size:calc(16px * var(--k) * var(--fm));line-height:1.35;}
+  .btn small{font-size:calc(11px * var(--k) * var(--fm));}
+  #actions{gap:6px;}
+  .grid4{gap:5px;}
+  .grid3{gap:5px;}
+  .msg{padding:6px 10px;font-size:calc(15.5px * var(--k) * var(--fm));line-height:1.6;}
+  .msg.quest{font-size:calc(15px * var(--k) * var(--fm));line-height:1.85;padding:9px 12px;}
+  #sheet{max-height:92vh;max-height:92dvh;}
+  /* 矮屏：按钮去掉小字副标题，窄屏改 4 列紧凑排布，腾出日志区空间。
+     宽屏矮屏（如 640x360 横屏）保持 8 列单行，反而更省高度。 */
+  .btn small{display:none;}
+  .stat-grid{grid-template-columns:repeat(4,1fr);}
+  /* 矮屏：图标缩小但仍 ≥22px（用户视力偏好：图标 ≥22px） */
+  .btn.ico{padding:6px 3px;gap:1px;}
+  .btn.ico .ico{width:23px;height:23px;}
+  .btn.ico .lb{font-size:calc(16px * var(--k) * var(--fm));letter-spacing:0;}
+  #cultBtn .ico{width:24px;height:24px;}
+  #cultBtn .lb{font-size:calc(13px * var(--k) * var(--fm));}
+}
+/* 矮屏 + 窄屏：底座主功能区改 4 列 × 2 行（宽屏矮屏保持 8 列单行更省高度） */
+@media (max-height:700px) and (max-width:519px){
+  .grid4{grid-template-columns:repeat(4,1fr);}
+}
+
+/* ---- 中屏（高度 ≤ 800px，如 360×740 / 384×800）----
+   700px 断点覆盖不到这一区间，而此处 HUD 会展开到 420px+，
+   把日志区挤成 0 内容高（只剩 padding）。此断点做「中度压缩」：
+   属性栏改 4 列单行、资源栏收紧、提示语收起，保证日志区可读。 */
+@media (max-height:800px){
+  #app{padding:7px 9px calc(7px + env(safe-area-inset-bottom));gap:7px;}
+  #hud{padding:9px 11px 10px;}
+  .avatar{width:40px;height:40px;flex:0 0 40px;font-size:calc(22px * var(--k) * var(--fm));}
+  .who .name{font-size:calc(18px * var(--k) * var(--fm));}
+  .who .sub{font-size:calc(13.5px * var(--k) * var(--fm));}
+  .realm-box{padding:4px 10px 6px;}
+  .realm-box .r1{font-size:calc(17px * var(--k) * var(--fm));}
+  .realm-box .r2{font-size:calc(12px * var(--k) * var(--fm));}
+  .ver-tag{font-size:calc(12.5px * var(--k) * var(--fm));padding:2px 7px;}
+  .hud-chips{gap:5px;margin-top:1px;}
+  .hchip{font-size:calc(12.5px * var(--k) * var(--fm));padding:2px 9px 2px 6px;gap:4px;}
+  .hchip .hc-ico{width:13px;height:13px;}
+  .row{font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.4;margin-top:4px;}
+  .dual{gap:3px 12px;margin-top:2px;}
+  .bar{height:8px;margin-top:2px;}
+  /* 属性栏 4 列单行：4 项（气血/灵力/攻击/防御）挤成一行，省下半屏 */
+  .stat-grid{grid-template-columns:repeat(4,1fr);gap:2px 10px;margin-top:5px;}
+  .stat .s-lab,.stat .s-val{font-size:calc(12.5px * var(--k) * var(--fm));}
+  .stat .bar{height:5px;}
+  .res{font-size:calc(12.5px * var(--k) * var(--fm));margin-top:5px;padding-top:5px;gap:5px;}
+  .res-item{padding:1px 8px 1px 5px;gap:4px;}
+  .res-item .ri{width:13px;height:13px;}
+  #hint{font-size:calc(12.5px * var(--k) * var(--fm));margin-top:4px;line-height:1.4;}
+  .btn{padding:8px 5px;font-size:calc(16px * var(--k) * var(--fm));line-height:1.35;}
+  .btn small{display:none;}
+  #actions{gap:6px;}
+  .grid4{gap:5px;}
+  .grid3{gap:5px;}
+  /* 悬浮槽位：与洞府/存档/年鉴同排，不再独占一行 */
+  .fab-slot{min-height:56px;}
+  .btn.ico{padding:6px 3px;gap:1px;}
+  .btn.ico .ico{width:23px;height:23px;}
+  .btn.ico .lb{font-size:calc(16px * var(--k) * var(--fm));letter-spacing:0;}
+  #cultBtn .ico{width:24px;height:24px;}
+  #cultBtn .lb{font-size:calc(13px * var(--k) * var(--fm));}
+}
+
+/* 视口高度不足 480px（横屏矮屏）：进一步压缩 */
+@media (max-height:480px){
+  #app{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:5px;}
+  .avatar{width:30px;height:30px;flex:0 0 30px;font-size:calc(17px * var(--k) * var(--fm));}
+  .who .name{font-size:calc(15.5px * var(--k) * var(--fm));}
+  .who .sub{font-size:calc(12px * var(--k) * var(--fm));}
+  .realm-box .r1{font-size:calc(14.5px * var(--k) * var(--fm));}
+  .realm-box .r2{font-size:calc(11px * var(--k) * var(--fm));}
+  /* 横屏矮屏：年度 / 事件条并入顶栏同一行，不再独占一行，保证日志区高度 */
+  .hud-chips{flex:0 0 auto;margin-left:auto;margin-top:0;}
+  .hchip{font-size:calc(11.5px * var(--k) * var(--fm));padding:1px 8px 1px 5px;gap:4px;}
+  .hchip .hc-ico{width:12px;height:12px;}
+  .row{font-size:calc(12.5px * var(--k) * var(--fm));margin-top:3px;}
+  .bar{height:6px;}
+  .stat-grid{gap:1px 10px;margin-top:4px;}
+  .stat .s-lab,.stat .s-val{font-size:calc(11.5px * var(--k) * var(--fm));}
+  .stat .bar{height:4px;}
+  .res{font-size:calc(11.5px * var(--k) * var(--fm));margin-top:4px;padding-top:4px;gap:5px;}
+  .res-item{padding:0 7px 0 4px;gap:3px;}
+  .res-item .ri{width:12px;height:12px;}
+  #hint{display:none;}
+  .btn{padding:6px 4px;font-size:calc(14.5px * var(--k) * var(--fm));line-height:1.25;}
+  .btn small{display:none;}
+  #actions{gap:5px;}
+  /* 横屏矮屏：图标压到 22px 下限，悬浮按钮同步收小 */
+  .btn.ico{padding:5px 2px;gap:0;}
+  .btn.ico .ico{width:22px;height:22px;}
+  .btn.ico .lb{font-size:calc(15px * var(--k) * var(--fm));line-height:1.2;}
+  .fab-slot{min-height:52px;}
+  #cultBtn .ico{width:22px;height:22px;}
+  #cultBtn .lb{font-size:calc(13px * var(--k) * var(--fm));}
+}
+
+/* 宽度不足 360px：按钮文案与间距再收一档 */
+@media (max-width:359px){
+  #app{padding-left:7px;padding-right:7px;}
+  .btn{font-size:calc(15px * var(--k) * var(--fm));padding:7px 3px;}
+  .btn small{font-size:calc(10.5px * var(--k) * var(--fm));}
+  .ver-tag{font-size:calc(12.5px * var(--k) * var(--fm));padding:2px 6px;}
+  /* 窄屏：年度 / 事件条隐藏图标、缩小字号，避免挤压境界盒 */
+  .hud-chips{gap:4px;}
+  .hchip{font-size:calc(12px * var(--k) * var(--fm));padding:1px 8px 1px 6px;gap:4px;}
+  .hchip .hc-ico{display:none;}
+  .res{font-size:calc(12px * var(--k) * var(--fm));gap:5px;}
+  .msg{font-size:calc(15px * var(--k) * var(--fm));}
+  /* 窄屏：资源栏两行足够，隐藏提示语，把高度让给日志区 */
+  #hint{display:none;}
+  .stat-grid{gap:1px 9px;margin-top:4px;}
+  .stat .s-lab,.stat .s-val{font-size:calc(12px * var(--k) * var(--fm));}
+  .res{margin-top:4px;padding-top:4px;line-height:1.5;}
+  #hud{padding:7px 9px 8px;}
+  .dual{gap:2px 10px;}
+  /* 窄屏：图标保持 ≥22px，文字略收 */
+  .btn.ico{padding:6px 2px;}
+  .btn.ico .ico{width:22px;height:22px;}
+  .btn.ico .lb{font-size:calc(15px * var(--k) * var(--fm));letter-spacing:0;}
+}
+
+/* 极窄屏（≤339px）：再收一档，保证顶栏与底座都不横向溢出 */
+@media (max-width:339px){
+  .hud-chips{flex:0 0 100%;margin-left:0;margin-top:2px;}
+  .hchip{font-size:calc(11.5px * var(--k) * var(--fm));}
+  .who .name{font-size:calc(16px * var(--k) * var(--fm));}
+  .res-item{padding:0 6px 0 4px;gap:3px;}
+  .res b{font-size:calc(12.5px * var(--k) * var(--fm));}
+}
+
+/* 极窄屏（≤319px）：底座改 3 列以免图标挤压；
+   末行（洞府/存档/年鉴/槽位）改 2 列 × 2 行，槽位占 1 格不再 span（span 会再独占一行）。 */
+@media (max-width:319px){
+  .grid4{grid-template-columns:repeat(3,1fr);}
+  .grid3{grid-template-columns:repeat(2,1fr);}
+  .fab-slot{min-height:56px;}
+}
+
+/* ===================== 10.5 v1.3 道基强化面板 ===================== */
+.fnd-head{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:var(--r-lg);margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(255,217,110,.13),rgba(151,117,250,.09));
+  border:1px solid rgba(255,217,110,.30);
+}
+.fnd-head .fnd-orb{
+  width:46px;height:46px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd43b 55%,#c9a227);
+  box-shadow:0 0 18px rgba(255,212,59,.55),inset 0 -3px 6px rgba(0,0,0,.28);
+  display:flex;align-items:center;justify-content:center;color:#5a4300;font-size:calc(22px * var(--k) * var(--fm));font-weight:800;
+}
+.fnd-head .fnd-info{flex:1 1 auto;min-width:0;}
+.fnd-head .fnd-label{font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);line-height:1.5;}
+.fnd-head .fnd-value{font-size:calc(25px * var(--k) * var(--fm));font-weight:800;color:#ffe9a8;line-height:1.25;font-variant-numeric:tabular-nums;}
+.fnd-head .fnd-tip{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);line-height:1.6;}
+.fnd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.fnd-card{
+  padding:12px 13px;border-radius:var(--r-lg);
+  background:var(--panel-glass);border:1px solid var(--line-soft);
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.fnd-card:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--shadow-sm);}
+.fnd-card .fc-top{display:flex;align-items:center;gap:9px;}
+.fnd-card .fc-ico{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-size:calc(18px * var(--k) * var(--fm));
+  background:rgba(0,191,255,.12);border:1px solid var(--line-soft);
+}
+.fnd-card .fc-name{font-size:calc(17px * var(--k) * var(--fm));font-weight:700;color:var(--cyan-soft);line-height:1.4;}
+.fnd-card .fc-stat{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);line-height:1.5;}
+.fnd-card .fc-lv{font-size:calc(19px * var(--k) * var(--fm));font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;}
+.fnd-card .fc-lv small{font-size:calc(13px * var(--k) * var(--fm));color:var(--muted);font-weight:400;}
+.fnd-card .fc-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:9px 0 10px;}
+.fnd-card .fc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd43b,#b197fc);transition:width .35s ease;}
+.fnd-card .fc-btn{
+  width:100%;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;
+  font-size:calc(15px * var(--k) * var(--fm));font-weight:600;line-height:1.4;
+  background:linear-gradient(135deg,rgba(255,212,59,.20),rgba(255,233,168,.08));
+  border:1px solid rgba(255,212,59,.42);color:#ffe9a8;
+  transition:filter .15s,transform .12s;
+}
+.fnd-card .fc-btn:hover:not(:disabled){filter:brightness(1.18);}
+.fnd-card .fc-btn:active:not(:disabled){transform:scale(.97);}
+.fnd-card .fc-btn:disabled{cursor:not-allowed;opacity:.42;filter:grayscale(.6);}
+.fnd-note{font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);line-height:1.7;margin-top:12px;padding:10px 12px;border-radius:var(--r-sm);background:rgba(0,191,255,.06);}
+@media (max-width:560px){
+  .fnd-grid{grid-template-columns:1fr;}
+  .fnd-head .fnd-value{font-size:calc(21px * var(--k) * var(--fm));}
+}
+
+/* ===================== 10.8 v1.3 可读性增强（全局字体层级） =====================
+   用户要求：正文 ≥17px / 行高 ≥2.0；h1 ≥28 / h2 ≥21 / h3 ≥18；表格 ≥15px。
+   以覆盖块统一提升，避免逐条改动 128 处历史声明造成遗漏或布局崩坏。 */
+html{font-size:calc(17px * var(--k) * var(--fm));}
+body{font-size:calc(17px * var(--k) * var(--fm));line-height:2.0;}
+h1{font-size:calc(30px * var(--k) * var(--fm));line-height:1.5;}
+h2{font-size:calc(22px * var(--k) * var(--fm));line-height:1.5;}
+h3{font-size:calc(19px * var(--k) * var(--fm));line-height:1.6;}
+/* HUD 信息层级 */
+.who .sub{font-size:calc(15px * var(--k) * var(--fm));line-height:1.7;}
+.realm-box .r2{font-size:calc(15px * var(--k) * var(--fm));line-height:1.6;}
+.hchip{font-size:calc(15px * var(--k) * var(--fm));line-height:1.6;}
+.row{font-size:calc(17px * var(--k) * var(--fm));line-height:1.9;}
+.stat .s-lab,.stat .s-val{font-size:calc(15px * var(--k) * var(--fm));line-height:1.8;}
+#hint{font-size:calc(16px * var(--k) * var(--fm));line-height:1.9;}
+.msg .who-tag{font-size:calc(14px * var(--k) * var(--fm));line-height:1.7;}
+/* 面板正文与卡片：核心阅读区达到 17px */
+.note,.card .d,.card .m,.list-item .li-d,.ev-item .ev-eff,
+.fnd-note,.fnd-head .fnd-tip,.fnd-head .fnd-label{
+  font-size:calc(16px * var(--k) * var(--fm));line-height:1.9;
+}
+.card .t,.list-item .li-t,.ev-item .ev-name{font-size:calc(18px * var(--k) * var(--fm));line-height:1.6;}
+.empty,.row2,.mini-btn,.q-detail-btn{font-size:calc(15px * var(--k) * var(--fm));line-height:1.8;}
+.tag,.q-chip,.rank-step .rs-d,.rank-step .rs-c,.mon-cell .mc-s,.mon-cell .mc-sk,
+.ev-cell .mc-s,.ev-cell .ev-body,.ev-item .ev-y,.counter .cl,.sec-title .st-extra{
+  font-size:calc(15px * var(--k) * var(--fm));line-height:1.8;
+}
+.counter .cv,.rank-step .rs-n{font-size:calc(18px * var(--k) * var(--fm));}
+.mon-cell .mc-n,.ev-cell .mc-n,.draw-card .dc-name{font-size:calc(16px * var(--k) * var(--fm));}
+/* 抉择弹窗正文（关键交互文本） */
+.ch-body,.ch-opt .ch-opt-t{font-size:calc(17px * var(--k) * var(--fm));line-height:1.9;}
+.ch-opt .ch-opt-r{font-size:calc(15px * var(--k) * var(--fm));line-height:1.8;}
+/* 按钮文字：保持 17px，副文案 15px */
+.btn{font-size:calc(17px * var(--k) * var(--fm));line-height:1.55;}
+.btn small{font-size:calc(15px * var(--k) * var(--fm));line-height:1.5;}
+/* 窄屏适度回调，防溢出（仍高于旧值） */
+@media (max-width:560px){
+  .hchip{font-size:calc(14px * var(--k) * var(--fm));}
+  .card .t,.list-item .li-t,.ev-item .ev-name{font-size:calc(17px * var(--k) * var(--fm));}
+  .note,.card .d,.card .m,.ch-body{font-size:calc(16px * var(--k) * var(--fm));line-height:1.85;}
+}
+/* 抉择弹窗的矮屏紧凑规则必须放在 v1.3 覆盖块之后 ——
+   否则全局 17px 会覆盖早先的媒体查询，导致 320×568 下弹窗溢出屏幕。 */
+@media (max-height:620px){
+  .choice-box .ch-body{font-size:calc(14px * var(--k) * var(--fm));line-height:1.65;padding:8px 11px;max-height:24vh;}
+  .ch-opt .ch-opt-t{font-size:calc(15px * var(--k) * var(--fm));line-height:1.5;}
+  .ch-opt .ch-opt-r{font-size:calc(12.5px * var(--k) * var(--fm));line-height:1.55;}
+  .choice-box .ch-name{font-size:calc(21px * var(--k) * var(--fm));margin:0 0 7px;}
+  .choice-box .ch-opts{gap:7px;margin-top:9px;}
+  .ch-opt{padding:8px 11px;}
+}
+@media (max-height:400px){
+  .choice-box .ch-body{max-height:18vh;font-size:calc(13.5px * var(--k) * var(--fm));line-height:1.55;}
+  .choice-box .ch-foot{display:none;}
+}
+
+/* ===================== 10.9 v1.4 大世界舆图 ===================== */
+#breakRow.show .break-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:stretch;}
+.btn-world{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 46%),
+             linear-gradient(150deg,rgba(255,233,168,.22),rgba(151,117,250,.10));
+  border-color:rgba(255,233,168,.42);color:var(--gold);
+  animation:worldBreathe 2.6s var(--ease-in-out) infinite;
+}
+@keyframes worldBreathe{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 12px rgba(0,0,0,.30),0 0 0 0 rgba(255,233,168,.30);}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.38),0 0 18px 3px rgba(255,233,168,.34);}
+}
+.btn-world .ico{color:var(--gold);}
+.btn-world:hover{border-color:var(--gold-a45);box-shadow:0 8px 22px rgba(0,0,0,.42),0 0 16px rgba(255,233,168,.20);}
+
+.wt-intro{font-size:calc(17px * var(--k) * var(--fm));line-height:2.0;color:var(--muted);margin:4px 0 12px;}
+.world-map{
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(178px,auto));
+  gap:8px;margin:6px 0 12px;
+}
+.realm-blob{
+  position:relative;min-height:178px;border:1px solid var(--rc);border-radius:var(--r-sm);
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 18%,transparent),transparent 68%),var(--bg2);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.02);
+  overflow:hidden;
+}
+.rb-head{position:absolute;top:8px;left:9px;right:9px;display:flex;align-items:center;gap:6px;}
+.rb-glyph{font-size:calc(22px * var(--k) * var(--fm));line-height:1;color:var(--rc);text-shadow:0 0 12px var(--rc);}
+.rb-name{font-size:calc(19px * var(--k) * var(--fm));font-weight:700;color:var(--gold-soft);letter-spacing:2px;}
+.rb-creed{position:absolute;top:36px;left:9px;right:9px;font-size:calc(13px * var(--k) * var(--fm));line-height:1.5;color:var(--muted);}
+.rb-field{position:absolute;top:60px;left:6px;right:6px;bottom:28px;}
+.sect-node{
+  position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font-size:calc(12px * var(--k) * var(--fm));line-height:1.2;
+  transition:transform .18s ease,color .18s ease;
+}
+.sect-node i{
+  display:block;width:11px;height:11px;border-radius:50%;background:var(--rc);
+  border:2px solid rgba(255,255,255,.72);box-shadow:0 0 9px var(--rc);
+}
+.sect-node.seen i{background:var(--gold);box-shadow:0 0 12px var(--gold);}
+.sect-node:hover{transform:translate(-50%,-50%) scale(1.16);color:#fff;}
+.rb-foot{
+  position:absolute;bottom:6px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;
+  font-size:calc(13px * var(--k) * var(--fm));color:var(--cyan-soft);
+}
+.rb-foot [data-act]{cursor:pointer;}
+
+.wt-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);line-height:1.9;margin:4px 0 10px;}
+.lg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:4px;}
+.lg-dot.off{background:var(--cyan-dim);}
+.lg-note{margin-left:auto;}
+
+.wt-back{margin-bottom:10px;}
+.wt-hero{
+  display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px;
+  border:1px solid var(--rc,var(--line));border-radius:var(--r-sm);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--rc,var(--cyan)) 16%,transparent),transparent 70%),var(--bg2);
+}
+.wt-hero-glyph{font-size:calc(38px * var(--k) * var(--fm));line-height:1;color:var(--rc,var(--gold));text-shadow:0 0 16px var(--rc,var(--gold));}
+.wt-hero-title{font-size:calc(26px * var(--k) * var(--fm));font-weight:700;color:var(--gold-soft);letter-spacing:2px;line-height:1.4;}
+.wt-hero-creed{font-size:calc(16px * var(--k) * var(--fm));color:var(--muted);line-height:1.8;}
+.wt-block{margin:0 0 12px;}
+.wt-block-t{
+  font-size:calc(19px * var(--k) * var(--fm));font-weight:700;color:var(--cyan-soft);margin:0 0 5px;
+  border-left:3px solid var(--cyan);padding-left:9px;line-height:1.5;
+}
+.wt-block-b{font-size:calc(17px * var(--k) * var(--fm));line-height:2.0;color:var(--txt);}
+.wt-chip-row{display:flex;flex-wrap:wrap;gap:7px;}
+.wt-chip{
+  font-size:calc(15px * var(--k) * var(--fm));line-height:1.8;padding:2px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--bg3);
+}
+.wt-chip:hover{border-color:var(--cyan);color:var(--cyan-soft);}
+.wt-links,.wt-filter-tip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:calc(16px * var(--k) * var(--fm));color:var(--muted);margin:8px 0 12px;}
+
+.wt-list{display:flex;flex-direction:column;gap:10px;}
+.wt-card{
+  padding:11px 13px;border:1px solid var(--line-soft);border-radius:var(--r-sm);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--bg2);
+}
+.wt-card:hover{border-color:var(--line);background:var(--bg3);}
+.wt-card-t{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px;}
+.wt-card-name{font-size:calc(20px * var(--k) * var(--fm));font-weight:700;color:var(--gold-soft);line-height:1.4;}
+.wt-card-tag{font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);}
+.wt-card-d{font-size:calc(17px * var(--k) * var(--fm));line-height:2.0;color:var(--txt);margin:3px 0 6px;}
+.wt-card-f{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);margin-top:7px;}
+.wt-q-kind{font-size:calc(14px * var(--k) * var(--fm));padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
+.wt-q-kind.main{border-color:var(--gold-a45);color:var(--gold);}
+.wt-q-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:calc(16px * var(--k) * var(--fm));line-height:1.9;color:var(--muted);}
+.wt-q-grid b,.wt-npc-line span{display:inline-block;min-width:62px;color:var(--cyan-soft);font-weight:600;}
+.wt-npc-line{font-size:calc(17px * var(--k) * var(--fm));line-height:2.0;color:var(--txt);}
+.wt-npc-line.link{color:var(--muted);}
+.wt-pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.wt-page{font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);padding:0 6px;}
+
+/* ===================== 10.10 v1.4 3D 五域舆图 =====================
+   CSS 3D 实现（零远程依赖）：perspective + 可拖拽旋转的场景，
+   五域为漂浮板块，门派节点贴板块立牌，标签反向旋转始终面向相机。
+   角度与缩放经 CSS 变量 --rx/--ry/--zoom 由 JS 驱动，未来加域块只需增节点。 */
+.w3d-wrap{margin:6px 0 12px;}
+.w3d-toolbar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);margin-bottom:8px;
+}
+.w3d-hint{line-height:1.8;}
+.w3d-stage{
+  position:relative;height:clamp(320px,52vh,520px);border-radius:var(--r-sm);
+  border:1px solid var(--line-soft);overflow:hidden;touch-action:none;cursor:grab;
+  background:
+    radial-gradient(ellipse at 50% 62%,rgba(0,191,255,.10),transparent 62%),
+    radial-gradient(ellipse at 50% 30%,rgba(151,117,250,.08),transparent 55%),
+    linear-gradient(180deg,#0a1422 0%,#0d1626 52%,#060b14 100%);
+}
+.w3d-stage.grabbing{cursor:grabbing;}
+.w3d-stage::after{
+  /* 地面星网格：增强空间感 */
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,191,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,191,255,.05) 1px,transparent 1px);
+  background-size:46px 46px;
+  transform:perspective(900px) rotateX(58deg) translateY(38%) scale(1.9);
+  opacity:.5;
+}
+.w3d-scene{
+  position:absolute;left:50%;top:54%;width:0;height:0;
+  transform-style:preserve-3d;
+  transform:rotateX(var(--rx,58deg)) rotateY(var(--ry,0deg)) scale3d(var(--zoom,1),var(--zoom,1),var(--zoom,1));
+  transition:transform .18s ease-out;
+}
+.w3d-scene.no-snap{transition:none;}
+.w3d-plate{
+  position:absolute;left:0;top:0;width:250px;height:196px;margin:-98px 0 0 -125px;
+  transform-style:preserve-3d;
+}
+.w3d-plate .w3d-float{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  animation:w3dFloat 6s ease-in-out infinite;
+}
+@keyframes w3dFloat{
+  0%,100%{transform:translateZ(0);}
+  50%{transform:translateZ(14px);}
+}
+.w3d-face{
+  position:absolute;inset:0;border-radius:18px;overflow:hidden;
+  border:1.5px solid var(--rc);
+  background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--rc) 20%,transparent),transparent 70%),rgba(27,47,74,.92);
+  box-shadow:0 0 34px color-mix(in srgb,var(--rc) 30%,transparent),inset 0 0 30px rgba(0,0,0,.4);
+}
+/* 板块厚度：底面 + 四侧暗示 */
+.w3d-under{
+  position:absolute;inset:0;border-radius:18px;
+  background:rgba(6,11,20,.85);border:1.5px solid color-mix(in srgb,var(--rc) 45%,transparent);
+  transform:translateZ(-16px);
+}
+.w3d-plate .rb-head{position:absolute;top:8px;left:10px;right:10px;}
+.w3d-plate .rb-creed{position:absolute;top:34px;left:10px;right:10px;font-size:calc(12px * var(--k) * var(--fm));}
+.w3d-plate .rb-field{position:absolute;top:52px;left:8px;right:8px;bottom:24px;}
+.w3d-plate .rb-foot{bottom:4px;}
+/* 门派节点：圆点贴地面，标签立牌面向相机 */
+.w3d-plate .sect-node{flex-direction:row;gap:4px;align-items:center;}
+.w3d-plate .sect-node i{width:12px;height:12px;transform:translateZ(6px);}
+.w3d-plate .sect-node span{
+  font-size:calc(13px * var(--k) * var(--fm));color:#eaf6ff;text-shadow:0 1px 4px rgba(0,0,0,.85);
+  white-space:nowrap;letter-spacing:.5px;
+  transform:translateZ(26px) rotateX(calc(-1*var(--rx,58deg))) rotateY(calc(-1*var(--ry,0deg)));
+  transform-origin:50% 100%;
+}
+.w3d-plate .sect-node.seen span{color:var(--gold-soft);}
+.w3d-legend{
+  position:absolute;left:10px;bottom:8px;z-index:5;display:flex;flex-wrap:wrap;gap:12px;
+  font-size:calc(14px * var(--k) * var(--fm));color:var(--muted);background:rgba(13,22,38,.72);
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line-soft);
+  pointer-events:none;
+}
+.w3d-ctrl{
+  position:absolute;right:10px;top:8px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;
+}
+@media (max-width:560px){
+  .w3d-stage{height:300px;}
+  .w3d-plate .sect-node span{display:none;}
+  .w3d-legend{font-size:calc(12.5px * var(--k) * var(--fm));}
+}
+@media (max-height:480px){
+  .w3d-stage{height:260px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .w3d-plate .w3d-float{animation:none;}
+}
+
+/* 悬浮详情气泡 */
+.wtip-float{
+  position:fixed;z-index:99999;display:none;max-width:min(360px,86vw);pointer-events:none;
+  padding:11px 13px;border-radius:var(--r-sm);border:1px solid var(--cyan-a35);
+  background:linear-gradient(180deg,rgba(28,48,74,.98),rgba(13,22,38,.98));
+  box-shadow:0 14px 40px rgba(0,0,0,.62),0 0 20px rgba(0,191,255,.16);
+  font-size:calc(16px * var(--k) * var(--fm));line-height:1.9;color:var(--txt);
+}
+.wt-t-name{font-size:calc(21px * var(--k) * var(--fm));font-weight:700;color:var(--gold-soft);line-height:1.4;margin-bottom:2px;}
+.wt-t-meta{font-size:calc(15px * var(--k) * var(--fm));color:var(--cyan-soft);margin-bottom:6px;}
+.wt-t-row{font-size:calc(16px * var(--k) * var(--fm));line-height:1.85;}
+.wt-t-row b{display:inline-block;min-width:48px;color:var(--cyan-soft);}
+.wt-t-bg{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:calc(15px * var(--k) * var(--fm));color:var(--muted);}
+
+@media (max-width:560px){
+  .world-map{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  /* 覆盖 JS 写在节点上的 3×3 方位坐标，否则第 3 列会产生隐式列并横向溢出 */
+  .realm-blob{grid-column:auto !important;grid-row:auto !important;min-height:170px;}
+  .sect-node span{display:none;}
+  .wt-q-grid{grid-template-columns:1fr;}
+  .wt-hero-title{font-size:calc(23px * var(--k) * var(--fm));}
+  .lg-note{margin-left:0;}
+}
+@media (max-height:480px){
+  .realm-blob{min-height:150px;}
+  .world-map{grid-template-rows:repeat(3,minmax(150px,auto));}
+}
+
+/* ===================== 10.11 v1.5 视觉与状态反馈 ===================== */
+/* 突破成功：全屏金光涟漪（一次性动画，结束后移除 class） */
+#breakFx{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;}
+body.break-flash #breakFx{display:block;animation:breakRipple 1.2s ease-out forwards;}
+@keyframes breakRipple{
+  0%{background:radial-gradient(circle at 50% 58%,rgba(255,233,168,.55),rgba(255,233,168,.12) 34%,transparent 62%);opacity:0;}
+  18%{opacity:1;}
+  100%{background:radial-gradient(circle at 50% 58%,rgba(255,233,168,.0),rgba(255,233,168,.06) 46%,transparent 70%);opacity:0;}
+}
+/* 残血警示：头像泛红脉动 */
+.avatar.low-hp{animation:lowHpPulse 1.6s ease-in-out infinite;}
+@keyframes lowHpPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,120,120,.55),inset 0 0 0 1.5px rgba(255,120,120,.4);}
+  50%{box-shadow:0 0 14px 3px rgba(255,120,120,.65),inset 0 0 0 2px rgba(255,120,120,.6);}
+}
+/* 心魔黑雾：心魔 ≥50 时界面四角渗雾（不挡点击） */
+body.demon-haze::after{
+  content:'';position:fixed;inset:0;z-index:64;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 56%,rgba(10,4,16,.5) 100%);
+  animation:hazeDrift 9s ease-in-out infinite alternate;
+}
+@keyframes hazeDrift{
+  from{opacity:.55;}
+  to{opacity:.85;}
+}
+/* 主线任务卡：金框 + 角标 */
+.wt-q-main{border-color:rgba(255,233,168,.5);}
+.wt-q-main::after{
+  content:'主线';position:absolute;right:10px;top:8px;
+  font-size:calc(12.5px * var(--k) * var(--fm));line-height:1.6;color:var(--gold);
+  border:1px solid rgba(255,233,168,.45);border-radius:999px;padding:0 8px;
+}
+.wt-card{position:relative;}
+.wt-card-btns{display:flex;gap:6px;align-items:center;}
+/* 追踪任务芯片 */
+.res-track{
+  cursor:pointer;font-size:calc(15px * var(--k) * var(--fm));color:var(--gold);
+  border:1px solid rgba(255,233,168,.45);border-radius:999px;
+  background:rgba(255,233,168,.08);
+}
+.res-track:hover{background:rgba(255,233,168,.16);}
+/* 音效开关芯片 */
+.res-sound{cursor:pointer;font-size:calc(15px * var(--k) * var(--fm));color:var(--cyan-soft);}
+.res-sound:hover{background:rgba(0,191,255,.10);}
+/* 新手引导进度条 */
+#guideBar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:8px;padding:7px 12px;border-radius:var(--r-sm);
+  border:1px solid rgba(0,191,255,.35);
+  background:linear-gradient(90deg,rgba(0,191,255,.10),transparent 80%);
+  font-size:calc(16px * var(--k) * var(--fm));line-height:1.9;color:var(--txt);
+}
+#guideBar .gb-step{color:var(--cyan-soft);font-weight:700;white-space:nowrap;}
+#guideBar .gb-tip{flex:1 1 auto;}
+#guideBar .gb-skip{flex:0 0 auto;}
+/* v1.6 全量施工样式 */
+.diff-row{display:flex;gap:8px;justify-content:center;margin-top:12px;}
+.diff-on{border-color:var(--gold-dim);color:var(--gold);background:rgba(255,233,168,.10);}
+.h-title{
+  font-size:calc(13px * var(--k) * var(--fm));line-height:1.6;color:var(--gold);
+  border:1px solid rgba(255,233,168,.4);border-radius:999px;
+  padding:0 8px;display:inline-block;margin-top:2px;
+}
+.rep-bar{
+  height:10px;border-radius:999px;background:rgba(255,255,255,.08);
+  border:1px solid var(--line-soft);overflow:hidden;margin:4px 0 2px;
+}
+.rep-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width .4s ease;}
+.rep-line{display:flex;align-items:center;gap:10px;font-size:calc(16px * var(--k) * var(--fm));color:var(--muted);flex-wrap:wrap;}
+.rep-line b{color:var(--gold);}
+.w3d-spot{
+  position:absolute;z-index:6;display:flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:999px;cursor:pointer;
+  border:1.5px solid rgba(255,233,168,.5);
+  background:radial-gradient(circle at 30% 30%,rgba(255,233,168,.28),rgba(27,47,74,.92));
+  color:var(--gold);font-size:calc(15px * var(--k) * var(--fm));line-height:1.6;
+  animation:spotPulse 2.2s ease-in-out infinite;
+}
+@keyframes spotPulse{
+  0%,100%{box-shadow:0 0 10px 2px rgba(255,233,168,.28);}
+  50%{box-shadow:0 0 20px 5px rgba(255,233,168,.5);}
+}
+.w3d-spot:hover{transform:scale(1.05);}
+@media (prefers-reduced-motion: reduce){ .w3d-spot{animation:none;} }
+.vol-row{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:calc(16px * var(--k) * var(--fm));}
+.vol-row input[type=range]{flex:1;accent-color:var(--cyan);}
+/* ================================================================
+   v1.9.1 审计修复 #14：大字号（适老）模式形同虚设
+   ------------------------------------------------------------
+   审计实测：17 个面板共 1687 个文本元素，「大字号」点击后
+   **只有 30 个（1.8%）** 字号发生变化，且全部集中在一个面板 ——
+   原因有两层：
+     ① 项目 CSS 零处使用 rem/em，所以 `html.big-font{font-size:calc(19px * var(--k) * var(--fm))}`
+        对任何元素都无效；
+     ② 246 处 CSS 都是显式裸 px / calc(Npx * var(--k))，不继承 body 字号。
+   也就是说：适老按钮点下去，98.2% 的界面文字纹丝不动，
+   属于「功能承诺与实现完全不符」。
+
+   修复方案：引入 --fm（字号倍率）并与 --k 复合。
+     · :root            → --fm:1
+     · html.big-font    → --fm:1.18（放大约 18%）
+   然后把**所有正文字号**统一写成 calc(Npx * var(--k) * var(--fm))。
+   这样适配 2K 屏（--k）与适老放大（--fm）两个维度互不干扰、可叠加。
+   ================================================================ */
+:root{ --fm:1; }
+html.big-font{ --fm:1.18; }
+html.big-font body{font-size:calc(17px * var(--k) * var(--fm));line-height:2.05;}
+/* 关键正文类接入 --fm（其余类由 css_v18 的覆盖层统一处理） */
+html.big-font .note,
+html.big-font .card .d,
+html.big-font .card .m,
+html.big-font .mini,
+html.big-font .tab,
+html.big-font .msg,
+html.big-font .wt-card-d,
+html.big-font .wt-card-tag,
+html.big-font .wt-card-f,
+html.big-font .wt-q-grid,
+html.big-font .row2,
+html.big-font .empty,
+html.big-font .sec-title,
+html.big-font td,
+html.big-font th,
+html.big-font .q-text,
+html.big-font .list-item .li-t,
+html.big-font .list-item .li-d{
+  font-size:calc(1em * var(--fm));
+}
+@media (max-width:560px){ .mini{min-height:40px;} .btn{min-height:44px;} }
+
+/* 存档管理：玉简文本框与按键表 */
+.save-io{
+  width:100%;min-height:88px;margin:6px 0;padding:8px 10px;resize:vertical;
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  background:rgba(6,11,20,.7);color:var(--txt);
+  font-size:calc(14px * var(--k) * var(--fm));line-height:1.7;font-family:monospace;
+}
+.key-table{margin:8px 0;}
+
+/* ===================== 11. 无障碍：降低动态效果 ===================== */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- v1.8 氛围底层：远山云海剪影 + 星尘粒子（均为装饰层，不拦截点击） -->
+<div id="ridgeLayer" aria-hidden="true">
+  <svg viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="rgSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#132a44"/>
+        <stop offset="100%" stop-color="#081220"/>
+      </linearGradient>
+      <linearGradient id="rgMist" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1d3b5c" stop-opacity="0"/>
+        <stop offset="55%" stop-color="#2a4f74" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#0a1727" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="100%" height="100%" fill="url(#rgSky)" opacity="0"/>
+    <path class="rg-far" d="M0 214 L120 158 L214 190 L330 128 L452 176 L560 132 L690 182 L808 122 L930 172 L1050 136 L1200 190 L1200 320 L0 320 Z"/>
+    <path class="rg-mid" d="M0 258 L110 218 L232 250 L348 198 L470 240 L596 206 L716 248 L846 202 L968 244 L1090 212 L1200 252 L1200 320 L0 320 Z"/>
+    <path class="rg-near" d="M0 292 L150 266 L300 290 L440 258 L590 288 L740 262 L890 292 L1040 264 L1200 294 L1200 320 L0 320 Z"/>
+    <rect class="rg-mist" x="0" y="150" width="100%" height="120"/>
+  </svg>
+</div>
+<div id="dustLayer" aria-hidden="true"></div>
+
+<div id="app">
+  <header id="hud">
+    <div class="hud-top">
+      <div class="avatar" id="hAvatar">🧝</div>
+      <div class="who">
+        <div class="name" id="hName">无名散修</div>
+        <div class="sub" id="hRoot">灵根：未知</div>
+        <div class="h-title" id="hTitle" style="display:none"></div>
+      </div>
+      <div class="realm-box">
+        <div class="r1" id="hRealm">练气一层</div>
+        <div class="r2" id="hStage">第 1 / 37 阶</div>
+      </div>
+      <div class="ver-tag" id="verTag" title="游戏版本"></div>
+      <!-- 年度 / 下一事件：JS 写入文本，图标为静态装饰 -->
+      <div class="hud-chips">
+        <span class="hchip hchip-year" title="游戏内年份">
+          <svg class="hc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.6" y="5" width="16.8" height="15.4" rx="2.4"/>
+            <path d="M3.6 9.6h16.8M8.2 3.2v3.6M15.8 3.2v3.6"/>
+          </svg>
+          <span class="hc-txt" id="hYear">第 1 年</span>
+        </span>
+        <span class="hchip hchip-ev" title="距离下一个年度事件">
+          <svg class="hc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.6 3.4h10.8M6.6 20.6h10.8"/>
+            <path d="M7.6 3.4v3.1c0 2.5 4.4 3.7 4.4 7s-4.4 4.5-4.4 7v.1"/>
+            <path d="M16.4 3.4v3.1c0 2.5-4.4 3.7-4.4 7s4.4 4.5 4.4 7v.1"/>
+          </svg>
+          <span class="hc-txt" id="hEvNext">岁月流转中</span>
+        </span>
+        <!-- v1.2：当年天象（图标由 JS 按天象替换） -->
+        <span class="hchip hchip-wx" id="hWeather" title="当年天象" style="display:none">
+          <svg class="hc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="7.4"/><path d="M12 7.4v4.8l3.2 1.9"/>
+          </svg>
+          <span class="hc-txt" id="hWeatherTxt">天象</span>
+        </span>
+        <!-- v1.2：永久特质数量 -->
+        <span class="hchip hchip-trait" id="hTrait" title="已刻下的永久印记" style="display:none">
+          <svg class="hc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.4l5.9-.8z"/>
+          </svg>
+          <span class="hc-txt" id="hTraitTxt">印记 0</span>
+        </span>
+        <!-- v1.2：进行中的事件链数量 -->
+        <span class="hchip hchip-chain" id="hChain" title="进行中的因缘" style="display:none">
+          <svg class="hc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="6.4" cy="7" r="2.6"/><circle cx="17.6" cy="17" r="2.6"/>
+            <path d="M8.4 8.8c2.6 1.6 4.4 3.6 6.8 6.4"/>
+          </svg>
+          <span class="hc-txt" id="hChainTxt">因缘 0</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="dual">
+      <div class="cell">
+        <div class="row"><span class="lab">寿元</span><span class="val" id="hLife">80 / 80 年</span></div>
+        <div class="bar life"><i id="hLifeBar" style="width:100%"></i></div>
+      </div>
+      <div class="cell">
+        <div class="row"><span class="lab">修为</span><span class="val" id="hExp">0 / 100</span></div>
+        <div class="bar exp"><i id="hExpBar" style="width:0%"></i></div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><span class="s-lab" style="color:#ff8787">气血</span><span class="s-val" id="hHpVal">60/60</span><div class="bar hp"><i id="hHpBar" style="width:100%"></i></div></div>
+      <div class="stat"><span class="s-lab" style="color:#74c0fc">灵力</span><span class="s-val" id="hMpVal">30/30</span><div class="bar mp"><i id="hMpBar" style="width:100%"></i></div></div>
+      <div class="stat"><span class="s-lab" style="color:#ffc078">攻击</span><span class="s-val" id="hAtkVal">8</span><div class="bar atk"><i id="hAtkBar" style="width:0%"></i></div></div>
+      <div class="stat"><span class="s-lab" style="color:#8ce99a">防御</span><span class="s-val" id="hDefVal">3</span><div class="bar def"><i id="hDefBar" style="width:0%"></i></div></div>
+    </div>
+
+    <div id="demonRow">
+      <div class="row"><span class="lab" style="color:#b197fc">心魔</span><span class="val" id="hDemon">0 / 100</span></div>
+      <div class="bar demon"><i id="hDemonBar" style="width:0%"></i></div>
+    </div>
+
+    <div class="res">
+      <span class="res-item" title="灵石" aria-label="灵石">
+        <svg class="ri gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.2l7.4 5.6L12 20.8 4.6 8.8z"/><path d="M4.6 8.8h14.8"/>
+        </svg>
+        <b id="hStone">30</b>
+      </span>
+      <span class="res-item" title="药材" aria-label="药材">
+        <svg class="ri jade" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 19.4c0-8.2 6-13.4 14-14 0 9.4-5.2 14-14 14z"/><path d="M5 19.4c2.8-4.2 6-6.6 10-8.6"/>
+        </svg>
+        <b id="hHerb">0</b>
+      </span>
+      <span class="res-item" title="材料" aria-label="材料">
+        <svg class="ri amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.4 16.6h15.2"/><path d="M6.6 16.6l3-8.2h4.8l3 8.2"/>
+        </svg>
+        <b id="hMat">0</b>
+      </span>
+      <span class="res-item" title="背包" aria-label="背包">
+        <svg class="ri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5.2 8.4h13.6l-1 10.8a1.8 1.8 0 01-1.8 1.6H8a1.8 1.8 0 01-1.8-1.6z"/><path d="M9 8.4V6.2a3 3 0 016 0v2.2"/>
+        </svg>
+        <b id="hBag">0/50</b>
+      </span>
+      <span class="res-item" title="宗门贡献" aria-label="宗门贡献">
+        <svg class="ri violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5.6"/><path d="M12 3.2v3.2M12 17.6v3.2M3.2 12h3.2M17.6 12h3.2"/>
+        </svg>
+        <b id="hContrib">0</b>
+      </span>
+      <!-- v1.5 追踪任务芯片：有待办时显示，点击直达任务列表 -->
+      <button class="res-item res-track" id="hTrackChip" data-act="open-tracked" title="追踪中的天下任务，点击直达任务列表" aria-label="追踪中的天下任务" style="display:none">
+        📌 待办 <b id="hTrackCount">0</b>
+      </button>
+      <!-- v1.5.2 音效开关芯片 -->
+      <button class="res-item res-sound" id="hSoundChip" data-act="toggle-sound" title="音效开关（Web Audio 合成音效）" aria-label="音效开关">
+        <b id="hSoundIcon">🔊</b>
+      </button>
+      <span class="res-item" title="机缘" aria-label="机缘">
+        <svg class="ri violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 4.2h10v15.6l-5-3.2-5 3.2z"/><path d="M10 9h4M10 12h2.6"/>
+        </svg>
+        <b id="hCards">0</b>
+      </span>
+      <span class="res-item res-upgrade" id="hUpgradeWrap" title="升级点 · 用于道基强化" aria-label="升级点">
+        <svg class="ri gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.8l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.7-4.9 2.7 1-5.6-4.1-3.9 5.6-.7z"/>
+        </svg>
+        <b id="hUpgrade">5000</b>
+      </span>
+    </div>
+    <div id="hint">初入仙途，且听天命而行。</div>
+
+    <!-- v1.9 桌面宽屏：右栏「仙途指引」面板
+         桌面端右栏有 700px 纵向空白，这里补一块实用信息：
+         当前境界进度、突破成功率、下一步建议、快捷键提示。
+         窄屏下由 CSS 隐藏（手机端没这个空间）。 -->
+    <aside id="deskGuide" aria-label="仙途指引">
+      <div class="dg-head"><span class="dg-t">仙 途 指 引</span></div>
+      <div class="dg-body">
+        <div class="dg-row"><span class="dg-k">当前境界</span><span class="dg-v" id="dgRealm">—</span></div>
+        <div class="dg-row"><span class="dg-k">突破成功率</span><span class="dg-v" id="dgRate">—</span></div>
+        <div class="dg-row"><span class="dg-k">距下境所需</span><span class="dg-v" id="dgNeed">—</span></div>
+        <div class="dg-sep"></div>
+        <div class="dg-next" id="dgNext">静观其变。</div>
+        <div class="dg-keys" id="dgKeys"><!-- v1.9.1：由 KEY_ROWS 数据驱动渲染，见 ui_world.js deskKeysHtml() --></div>
+      </div>
+    </aside>
+  </header>
+
+  <main id="log" aria-live="polite"></main>
+
+  <nav id="actions">
+    <!-- v1.9 桌面宽屏：左导航轨分区标题（窄屏下由 CSS 隐藏） -->
+    <div class="rail-sec" data-sec="core"><span class="rail-sec-t">核 心</span></div>
+
+    <!-- v1.9：「大世界」是常驻地图入口，必须独立于 #breakRow。
+         旧结构把大世界按钮塞在 #breakRow 里，而 #breakRow 默认 display:none
+         （只有修为满了才 .show），导致地图入口平时根本看不到 —— 桌面端已拆出。 -->
+    <div class="rail-core">
+      <button class="btn ico btn-world" id="worldBtn" data-act="open" data-sheet="world" title="五域大世界舆图，查阅山门、任务与天下人物">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3.4 9.6c2.4 1.1 5.4 1.3 8.6.3 3.2-1 6.2-.8 8.6.3"/>
+          <path d="M3.4 14.4c2.4-1.1 5.4-1.3 8.6-.3 3.2 1 6.2.8 8.6-.3"/>
+          <path d="M12 3c-2.6 2.5-3.9 5.6-3.9 9s1.3 6.5 3.9 9c2.6-2.5 3.9-5.6 3.9-9S14.6 5.5 12 3z"/>
+        </svg>
+        <span class="lb">大世界</span>
+      </button>
+    </div>
+
+    <div id="breakRow">
+      <div class="break-grid">
+        <button class="btn hero ico" id="breakBtn" data-act="break" title="突破当前境界，成功则提升修为上限">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20V4"/><path d="M6.5 9.5L12 4l5.5 5.5"/>
+            <path d="M3.5 17.5h4l2.2 3 2.3-3h8.5"/>
+          </svg>
+          <span class="lb">突 破</span>
+        </button>
+      </div>
+    </div>
+    <div class="rail-sec" data-sec="journey"><span class="rail-sec-t">修 行</span></div>
+    <div class="grid4">
+      <button class="btn ico" data-act="open" data-sheet="zones">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 19.5L9 7l4.5 8L16 11l5.5 8.5z"/>
+          <path d="M9 7l2.2-3.2 1.6 2.4"/>
+        </svg>
+        <span class="lb">历 练</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="market">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.2"/><circle cx="15" cy="15" r="5.2"/>
+          <path d="M8.1 9h1.8M14.1 15h1.8"/>
+        </svg>
+        <span class="lb">坊 市</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="alchemy">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 9h10v3.2a5 5 0 01-5 5 5 5 0 01-5-5z"/>
+          <path d="M5.5 9h13"/>
+          <path d="M9.4 9V6.6h5.2V9"/>
+          <path d="M12 21v-1.2"/>
+          <path d="M10.4 21c0-1 .7-1.6 1.6-1.6s1.6.6 1.6 1.6"/>
+        </svg>
+        <span class="lb">炼 丹</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="arts">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4.6h6.2c1 0 1.8.8 1.8 1.8v13c0-1-.8-1.8-1.8-1.8H4z"/>
+          <path d="M20 4.6h-6.2c-1 0-1.8.8-1.8 1.8v13c0-1 .8-1.8 1.8-1.8H20z"/>
+        </svg>
+        <span class="lb">功 法</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="sect">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 20.5h18"/>
+          <path d="M4.6 20.5V9.8M19.4 20.5V9.8"/>
+          <path d="M2.6 9.8L12 3.6l9.4 6.2z"/>
+          <path d="M9.2 20.5v-5.2h5.6v5.2"/>
+        </svg>
+        <span class="lb">宗 门</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="draw">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.4 4.2h9.2l-1.1 12.6a3.5 3.5 0 01-7 0z"/>
+          <path d="M6.2 4.2h11.6"/>
+          <path d="M12 8.6v4.8"/>
+          <path d="M10.6 10h2.8M10.6 12h2.8"/>
+        </svg>
+        <span class="lb">机 缘</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="bag">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.4 8.6h15.2l-1.1 11a1.8 1.8 0 01-1.8 1.6H7.3a1.8 1.8 0 01-1.8-1.6z"/>
+          <path d="M8.6 8.6V6.2a3.4 3.4 0 016.8 0v2.4"/>
+          <path d="M9.4 13.2h5.2"/>
+        </svg>
+        <span class="lb">背 包</span>
+      </button>
+      <button class="btn ico" data-act="open" data-sheet="dex">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.4 3.8h7.2c1 0 1.8.8 1.8 1.8v14.8c0-1-.8-1.8-1.8-1.8H4.4z"/>
+          <path d="M19.6 3.8h-4.2c-1 0-1.8.8-1.8 1.8v14.8c0-1 .8-1.8 1.8-1.8h4.2z"/>
+          <path d="M6.4 8.4h4.6M6.4 12h4.6M6.4 15.6h3"/>
+        </svg>
+        <span class="lb">图 鉴</span>
+      </button>
+    </div>
+    <div class="rail-sec" data-sec="vault"><span class="rail-sec-t">收 藏</span></div>
+    <div class="grid3">
+      <button class="btn ico ghost" data-act="open" data-sheet="cave">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.8 20.6L12 3.4l9.2 17.2z"/>
+          <path d="M8.6 20.6c0-3.2 1.5-5 3.4-5s3.4 1.8 3.4 5"/>
+        </svg>
+        <span class="lb">洞 府</span>
+      </button>
+      <button class="btn ico ghost" data-act="save">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.6 4.6h13l3.8 3.8v11a1.4 1.4 0 01-1.4 1.4H5a1.4 1.4 0 01-1.4-1.4z"/>
+          <path d="M7.4 4.6v5h7.2v-5"/>
+          <path d="M7.4 20.8v-5.6h9.2v5.6"/>
+        </svg>
+        <span class="lb">存 档</span>
+      </button>
+      <button class="btn ico ghost" data-act="open" data-sheet="evlog">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.2h11.4a2 2 0 012 2v13.6a2 2 0 01-2 2H5a2 2 0 01-2-2V6.2a2 2 0 012-2z"/>
+          <path d="M7 3v3.4M14 3v3.4"/>
+          <path d="M6.6 10.6h8.2M6.6 14h8.2M6.6 17.4h5"/>
+        </svg>
+        <span class="lb">年 鉴</span>
+      </button>
+      <button class="btn ico ghost btn-foundation" data-act="open" data-sheet="foundation" id="foundationBtn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.8l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.7-4.9 2.7 1-5.6-4.1-3.9 5.6-.7z"/>
+          <path d="M9.2 20.6h5.6"/>
+        </svg>
+        <span class="lb">道 基</span>
+        <span class="dot" id="foundationDot" title="有可用升级点"></span>
+      </button>
+    </div>
+    <!-- v1.8 新增导航行：法宝 / 套装 / 悬赏 / 信匣 / 任务日志 / 轮回 -->
+    <div class="rail-sec" data-sec="intel"><span class="rail-sec-t">情 报</span></div>
+    <div class="grid3 grid-v18">
+      <button class="btn ico ghost" data-act="open-treasure" title="法宝谱：祭出法宝，施展主动技能">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.6l2.3 5.2 5.5.5-4.2 3.6 1.3 5.4-4.9-3-4.9 3 1.3-5.4L4.2 8.3l5.5-.5z"/>
+          <circle cx="12" cy="10.4" r="1.8"/>
+        </svg>
+        <span class="lb">法 宝</span>
+      </button>
+      <button class="btn ico ghost" data-act="open-sets" title="套装：同源灵器成套激活额外增益">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.8l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.4l5.9-.8z"/>
+          <path d="M4.4 20.6h15.2"/>
+        </svg>
+        <span class="lb">套 装</span>
+      </button>
+      <button class="btn ico ghost" data-act="open-bounty" title="悬赏榜：接下江湖缉令">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 4.2h10v4.6a5 5 0 01-10 0z"/><path d="M7 6.4H4.6v1.2a3 3 0 003 3M17 6.4h2.4v1.2a3 3 0 01-3 3"/>
+          <path d="M12 13.8V17M8.6 20.4h6.8"/>
+        </svg>
+        <span class="lb">悬 赏</span>
+      </button>
+      <button class="btn ico ghost" data-act="open-letters" title="信匣：五域来鸿">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5.6" width="18" height="12.8" rx="2"/>
+          <path d="M3.4 7l8.6 6 8.6-6"/>
+        </svg>
+        <span class="lb">信 匣</span>
+      </button>
+      <button class="btn ico ghost" data-act="open-tasklog" title="任务日志：记录每一桩委托的结局">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.2h11.4a2 2 0 012 2v13.6a2 2 0 01-2 2H5a2 2 0 01-2-2V6.2a2 2 0 012-2z"/>
+          <path d="M7 3v3.4M14 3v3.4"/>
+          <path d="M6.6 10.6h8.2M6.6 14h5.4"/>
+        </svg>
+        <span class="lb">日 志</span>
+      </button>
+      <button class="btn ico ghost" data-act="open-reinc" title="轮回：转世点数与永久天赋">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20.4 4.2v5h-5"/>
+          <circle cx="12" cy="12" r="2.4"/>
+        </svg>
+        <span class="lb">轮 回</span>
+      </button>
+    </div>
+    <!-- v1.9：悬浮闭关按钮的占位槽。
+         旧结构把它塞在「洞府/存档/年鉴/道基」那一格中间，
+         桌面端左轨改为纵向布局后，这个位置既不是末行也不贴底，
+         导致左轨底部空出 258px。
+         现在把槽位移到左轨最末尾 —— 悬浮按钮由 JS 对齐到此处，
+         永远贴在左轨右下角，不再悬在导航按钮中间。 -->
+    <div class="fab-slot" id="fabSlot" aria-hidden="true"></div>
+  </nav>
+
+  <!-- v1.5 新手引导进度条（完成/跳过后隐藏） -->
+  <div id="guideBar" style="display:none"></div>
+</div>
+
+<!-- 右下角悬浮常驻「闭关」按钮：高频开关，脱离底座网格常驻可见 -->
+<button id="cultBtn" data-act="toggle-cultivate" title="闭关打坐" aria-label="闭关打坐">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="6.2" r="2.8"/>
+    <path d="M12 9.4c-3.4 0-5.8 2-5.8 4.6 0 2 1.4 3.4 3.4 3.4h4.8c2 0 3.4-1.4 3.4-3.4 0-2.6-2.4-4.6-5.8-4.6z"/>
+    <path d="M4.6 21.2c1.6-1.6 4-2.4 7.4-2.4s5.8.8 7.4 2.4"/>
+  </svg>
+  <span class="lb">闭关</span>
+</button>
+
+<div id="toastWrap" aria-live="polite"></div>
+<div id="breakFx" aria-hidden="true"></div>
+
+<div id="sheetWrap">
+  <div id="sheetBg" data-act="close-sheet"></div>
+  <div id="sheet" class="glass">
+    <span class="sigil tl" aria-hidden="true"></span>
+    <span class="sigil tr" aria-hidden="true"></span>
+    <span class="sigil bl" aria-hidden="true"></span>
+    <span class="sigil br" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <span class="sheet-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4.2h9.4L19 7.8v12H6z"/><path d="M15.4 4.2v3.6H19"/><path d="M9 11.4h6.4M9 15h4.4"/>
+        </svg>
+      </span>
+      <h2 id="sheetTitle">坊市</h2>
+      <button class="x" data-act="close-sheet">✕</button>
+    </div>
+    <div class="cloud-rule" aria-hidden="true"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="box">
+    <h1>修 仙 模 拟 器</h1>
+    <p>一念入仙途，万劫不复还。</p>
+    <div class="divider"></div>
+    <div class="row2"><span>道号</span><span style="font-size:calc(13.5px * var(--k) * var(--fm));color:var(--muted)">可修改</span></div>
+    <input id="nameInput" maxlength="8" placeholder="请输入道号">
+    <div class="row2" style="margin-top:8px"><span>灵根</span><span style="font-size:calc(13.5px * var(--k) * var(--fm));color:var(--muted)">天/变异灵根概率极低</span></div>
+    <div class="root-orb">
+      <span class="orb-core" aria-hidden="true"></span>
+      <div class="root-big" id="rootPreview">金灵根</div>
+    </div>
+    <button class="mini" style="width:100%;margin-top:9px" data-act="reroll">换 一 个 灵 根</button>
+    <div class="diff-row" id="diffRow" role="group" aria-label="难度选择">
+      <button class="mini ghost" data-act="set-diff" data-d="easy" title="修炼更快、妖兽更弱、岁月更缓">悠 闲</button>
+      <button class="mini diff-on" data-act="set-diff" data-d="normal" title="标准修行节奏">标 准</button>
+      <button class="mini ghost" data-act="set-diff" data-d="hard" title="修炼更慢、妖兽更凶、岁月更急">苦 修</button>
+    </div>
+    <button class="btn hero" style="margin-top:14px" data-act="start-begin">入 道</button>
+    <p style="font-size:calc(13.5px * var(--k) * var(--fm))">境界：练气 → 筑基 → 金丹 → 元婴 → 化神 → 炼虚 → 合体 → 大乘 → 渡劫飞升</p>
+    <div class="start-ver" id="startVer"></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="box" id="endBox"></div>
+</div>
+</body>
+</html>

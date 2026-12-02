@@ -1,0 +1,66 @@
+# ============================================================
+# 修仙模拟器 · Git 忽略规则
+# 核心原则：src/ 源码、out/game.html 交付产物、tests/ 回归脚本、docs/ 全部入库；
+#          一切运行期临时物（Chrome profile、日志、一次性修补脚本、扫描输出）一律排除。
+# ============================================================
+
+# ---- Chrome 无头调试 profile（1.3G，纯运行时产物）----
+cdp_*/
+cdp2/
+cdp3/
+cdp_audit_tmp*/
+cdp_p1ui/
+cdp_v12_*/
+cdp_v13*/
+cdp_w3d/
+cdp_wire/
+cdp_*/
+shot/
+_run/
+
+# ---- 日志与运行时输出 ----
+logs/
+logs_v11/
+logs2/
+*.log
+
+# ---- 一次性修补 / 扫描脚本（历史产物，正式回归套件已迁入 tests/）----
+# 顶层所有 _* 开头文件均为历史一次性产物（253+ 个），不属于项目资产
+/_*
+!/tests/
+/.tmp_*
+*.bak
+*.bak_*
+*.bak_fm
+/src_backup_t2s/
+
+# ---- 顶层历史 html（v1.1 时代产物，真产物在 out/game.html）----
+/game.html
+/game_v1.html
+/probe.html
+
+# ---- 顶层扫描输出 / 中间数据 ----
+*.txt
+!docs/*.txt
+/_*.json
+/_*.log
+/logs_trad_set.json
+/npc_check.json
+/titles.json
+
+# ---- 构建中间产物（仅保留最终交付 game.html）----
+out/_audit_game.html
+out/game_v14.html
+out/game_v14_draft.html
+
+# ---- 系统与编辑器 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# ---- node ----
+node_modules/
+npm-debug.log*
