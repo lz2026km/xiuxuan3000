@@ -1,0 +1,41 @@
+# ============================================================
+# 修仙模拟器 · 换行符与文件属性
+# 关键：仓库内文件一律以 LF 存储，检出时不做转换。
+# 原因：本机 core.autocrlf=true，会在检出时把 LF 改写成 CRLF，
+#       导致「克隆后重新构建的产物」与「仓库内入库的产物」字节不一致
+#       （实测相差 7108 字节 / 7108 处 CRLF），破坏可复现构建。
+# ============================================================
+
+* text=auto eol=lf
+
+# --- 源码与数据：强制 LF ---
+*.js      text eol=lf
+*.html    text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.css     text eol=lf
+*.txt     text eol=lf
+
+# --- 构建脚本：LF ---
+build.js  text eol=lf
+
+# --- Windows 批处理保持 CRLF（cmd 依赖）---
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.ps1     text eol=crlf
+
+# --- 二进制：不做任何转换 ---
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.webp    binary
+*.woff    binary
+*.woff2   binary
+*.ttf     binary
+*.otf     binary
+*.mp3     binary
+*.wav     binary
+*.ogg     binary
+*.pdf     binary
